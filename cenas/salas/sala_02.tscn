@@ -161,6 +161,7 @@ shoot_interval = 1.4000000000000001
 [node name="TrapLateral" parent="Conteudo" index="2" unique_id=447095980 instance=ExtResource("4_trap")]
 position = Vector2(29, 420)
 shoot_interval = 1.4000000000000001
+atraso_primeiro_disparo = 0.7
 
 [node name="DataCache" parent="." index="6" unique_id=2052226141 instance=ExtResource("3_l8vbs")]
 position = Vector2(509, 384)

@@ -26,7 +26,9 @@ func sortear_tipo(pos_boss1: bool = false) -> String:
 		if (tipos_possiveis & (1 << indice)) != 0:
 			candidatos.append(NOMES_TIPOS[indice])
 
-	if permitir_novos_inimigos and randi_range(1, 100) <= chance_novo_inimigo_percentual:
+	# A regiao inicial usa uma pool menor; limita a frequencia sem remover tipos.
+	var chance_novos: int = chance_novo_inimigo_percentual if pos_boss1 else mini(chance_novo_inimigo_percentual, 20)
+	if permitir_novos_inimigos and randi_range(1, 100) <= chance_novos:
 		var novos: Array[String] = ["race_condition", "deadlock", "out_of_bounds"]
 		if pos_boss1:
 			novos.append("fork_bomb")

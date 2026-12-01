@@ -146,7 +146,7 @@ func _process(delta: float) -> void:
 	elif queda_forcada:
 		status.text = "IMPACTO NO NUCLEO! RETORNE A BASE"
 	elif boss.estado == GuardiaoBoss1.Estado.EXPOSTO:
-		status.text = "ESCUDO ABERTO — ATAQUE O CORPO!"
+		status.text = "ESCUDO ABERTO | %.1f s | ATAQUE O CORPO!" % maxf(0.0, boss.temporizador)
 	else:
 		status.text = "GUARDIAO 1 | FASE %d | NUCLEO %d/%d (W + J)" % [
 			boss.fase_atual,
@@ -176,10 +176,12 @@ func _physics_process(delta: float) -> void:
 			continue
 		for corpo in espinhos.get_overlapping_bodies():
 			if corpo == jogador:
+				var vida_antes: int = jogador.vida_atual
 				jogador.receber_dano(1, espinhos.global_position)
-				jogador.velocity.x = float(espinhos.get_meta("impulso_x"))
-				jogador.tempo_knockback = maxf(jogador.tempo_knockback, 0.2)
-				jogador.tempo_trava_wall_jump = maxf(jogador.tempo_trava_wall_jump, 0.3)
+				if jogador.vida_atual > 0 and jogador.vida_atual < vida_antes:
+					jogador.velocity.x = float(espinhos.get_meta("impulso_x"))
+					jogador.tempo_knockback = maxf(jogador.tempo_knockback, 0.2)
+					jogador.tempo_trava_wall_jump = maxf(jogador.tempo_trava_wall_jump, 0.3)
 
 
 func _ao_nucleo_atingido(_restantes: int, _rompeu: bool) -> void:
