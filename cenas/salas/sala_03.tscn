@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3 uid="uid://dxh51noa7bx43"]
+[gd_scene load_steps=15 format=3 uid="uid://dxh51noa7bx43"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="9_spawn"]
@@ -21,11 +21,20 @@ size = Vector2(1152, 26)
 [sub_resource type="RectangleShape2D" id="shape_6"]
 size = Vector2(1152, 48)
 
-[sub_resource type="RectangleShape2D" id="shape_7"]
-size = Vector2(205, 13)
+[sub_resource type="RectangleShape2D" id="shape_pedestal"]
+size = Vector2(80, 195)
 
-[sub_resource type="RectangleShape2D" id="shape_8"]
-size = Vector2(175, 13)
+[sub_resource type="RectangleShape2D" id="shape_travessa"]
+size = Vector2(640, 28)
+
+[sub_resource type="RectangleShape2D" id="shape_ponta_lat"]
+size = Vector2(36, 160)
+
+[sub_resource type="RectangleShape2D" id="shape_topo_ponta"]
+size = Vector2(56, 12)
+
+[sub_resource type="RectangleShape2D" id="shape_prato_lat"]
+size = Vector2(64, 12)
 
 [node name="sala_03" instance=ExtResource("1_base")]
 mascara_saidas = 3
@@ -106,33 +115,114 @@ offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="ElevacaoEsquerda" type="StaticBody2D" parent="Plataformas" index="0"]
-position = Vector2(145, 460)
+[node name="PedestalCandelabro" type="StaticBody2D" parent="Plataformas" index="0"]
+position = Vector2(536, 405)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/ElevacaoEsquerda" index="0"]
-position = Vector2(102.5, 6.5)
-shape = SubResource("shape_7")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PedestalCandelabro" index="0"]
+position = Vector2(40, 97.5)
+shape = SubResource("shape_pedestal")
+
+[node name="Visual" type="ColorRect" parent="Plataformas/PedestalCandelabro" index="1"]
+offset_right = 80.0
+offset_bottom = 195.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="TravessaCandelabro" type="StaticBody2D" parent="Plataformas" index="1"]
+position = Vector2(256, 377)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/TravessaCandelabro" index="0"]
+position = Vector2(320, 14)
+shape = SubResource("shape_travessa")
 one_way_collision = true
 
-[node name="Visual" type="ColorRect" parent="Plataformas/ElevacaoEsquerda" index="1"]
-offset_right = 205.0
-offset_bottom = 13.0
+[node name="Visual" type="ColorRect" parent="Plataformas/TravessaCandelabro" index="1"]
+offset_right = 640.0
+offset_bottom = 28.0
 mouse_filter = 2
 color = Color(0.31, 0.64, 0.73, 1)
 
-[node name="ElevacaoDireita" type="StaticBody2D" parent="Plataformas" index="1"]
-position = Vector2(830, 460)
+[node name="PontaEsqCandelabro" type="StaticBody2D" parent="Plataformas" index="2"]
+position = Vector2(256, 217)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/ElevacaoDireita" index="0"]
-position = Vector2(87.5, 6.5)
-shape = SubResource("shape_8")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PontaEsqCandelabro" index="0"]
+position = Vector2(18, 80)
+shape = SubResource("shape_ponta_lat")
+
+[node name="Visual" type="ColorRect" parent="Plataformas/PontaEsqCandelabro" index="1"]
+offset_right = 36.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="PontaDirCandelabro" type="StaticBody2D" parent="Plataformas" index="3"]
+position = Vector2(860, 217)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PontaDirCandelabro" index="0"]
+position = Vector2(18, 80)
+shape = SubResource("shape_ponta_lat")
+
+[node name="Visual" type="ColorRect" parent="Plataformas/PontaDirCandelabro" index="1"]
+offset_right = 36.0
+offset_bottom = 160.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="TopoPontaEsq" type="StaticBody2D" parent="Plataformas" index="4"]
+position = Vector2(246, 205)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/TopoPontaEsq" index="0"]
+position = Vector2(28, 6)
+shape = SubResource("shape_topo_ponta")
 one_way_collision = true
 
-[node name="Visual" type="ColorRect" parent="Plataformas/ElevacaoDireita" index="1"]
-offset_right = 175.0
-offset_bottom = 13.0
+[node name="Visual" type="ColorRect" parent="Plataformas/TopoPontaEsq" index="1"]
+offset_right = 56.0
+offset_bottom = 12.0
 mouse_filter = 2
-color = Color(0.31, 0.64, 0.73, 1)
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="TopoPontaDir" type="StaticBody2D" parent="Plataformas" index="5"]
+position = Vector2(850, 205)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/TopoPontaDir" index="0"]
+position = Vector2(28, 6)
+shape = SubResource("shape_topo_ponta")
+one_way_collision = true
+
+[node name="Visual" type="ColorRect" parent="Plataformas/TopoPontaDir" index="1"]
+offset_right = 56.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="PratoEsqCandelabro" type="StaticBody2D" parent="Plataformas" index="6"]
+position = Vector2(242, 365)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PratoEsqCandelabro" index="0"]
+position = Vector2(32, 6)
+shape = SubResource("shape_prato_lat")
+one_way_collision = true
+
+[node name="Visual" type="ColorRect" parent="Plataformas/PratoEsqCandelabro" index="1"]
+offset_right = 64.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="PratoDirCandelabro" type="StaticBody2D" parent="Plataformas" index="7"]
+position = Vector2(846, 365)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PratoDirCandelabro" index="0"]
+position = Vector2(32, 6)
+shape = SubResource("shape_prato_lat")
+one_way_collision = true
+
+[node name="Visual" type="ColorRect" parent="Plataformas/PratoDirCandelabro" index="1"]
+offset_right = 64.0
+offset_bottom = 12.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
 
 [node name="BordaEsq" type="ColorRect" parent="Decoracao" index="0"]
 offset_top = 490.0
@@ -149,15 +239,148 @@ offset_bottom = 495.0
 mouse_filter = 2
 color = Color(0.28, 0.76, 0.71, 1)
 
+[node name="BaseCandelabroDecor" type="ColorRect" parent="Decoracao" index="2"]
+offset_left = 496.0
+offset_top = 580.0
+offset_right = 656.0
+offset_bottom = 600.0
+mouse_filter = 2
+color = Color(0.31, 0.64, 0.73, 1)
+
+[node name="AnelSuperiorHaste" type="ColorRect" parent="Decoracao" index="3"]
+offset_left = 516.0
+offset_top = 405.0
+offset_right = 636.0
+offset_bottom = 417.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="FileteHaste" type="ColorRect" parent="Decoracao" index="4"]
+offset_left = 572.0
+offset_top = 422.0
+offset_right = 580.0
+offset_bottom = 576.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 0.45)
+
+[node name="Vela1" type="ColorRect" parent="Decoracao" index="5"]
+offset_left = 348.0
+offset_top = 345.0
+offset_right = 368.0
+offset_bottom = 377.0
+mouse_filter = 2
+color = Color(0.84, 0.91, 0.94, 0.85)
+
+[node name="ChamaVela1" type="ColorRect" parent="Decoracao" index="6"]
+offset_left = 352.0
+offset_top = 331.0
+offset_right = 364.0
+offset_bottom = 343.0
+mouse_filter = 2
+color = Color(0.96, 0.72, 0.22, 0.9)
+
+[node name="Vela2" type="ColorRect" parent="Decoracao" index="7"]
+offset_left = 456.0
+offset_top = 341.0
+offset_right = 476.0
+offset_bottom = 377.0
+mouse_filter = 2
+color = Color(0.84, 0.91, 0.94, 0.85)
+
+[node name="ChamaVela2" type="ColorRect" parent="Decoracao" index="8"]
+offset_left = 460.0
+offset_top = 327.0
+offset_right = 472.0
+offset_bottom = 339.0
+mouse_filter = 2
+color = Color(0.96, 0.72, 0.22, 0.9)
+
+[node name="Vela3" type="ColorRect" parent="Decoracao" index="9"]
+offset_left = 566.0
+offset_top = 335.0
+offset_right = 586.0
+offset_bottom = 377.0
+mouse_filter = 2
+color = Color(0.84, 0.91, 0.94, 0.85)
+
+[node name="ChamaVela3" type="ColorRect" parent="Decoracao" index="10"]
+offset_left = 570.0
+offset_top = 320.0
+offset_right = 582.0
+offset_bottom = 333.0
+mouse_filter = 2
+color = Color(0.96, 0.72, 0.22, 0.95)
+
+[node name="Vela4" type="ColorRect" parent="Decoracao" index="11"]
+offset_left = 676.0
+offset_top = 341.0
+offset_right = 696.0
+offset_bottom = 377.0
+mouse_filter = 2
+color = Color(0.84, 0.91, 0.94, 0.85)
+
+[node name="ChamaVela4" type="ColorRect" parent="Decoracao" index="12"]
+offset_left = 680.0
+offset_top = 327.0
+offset_right = 692.0
+offset_bottom = 339.0
+mouse_filter = 2
+color = Color(0.96, 0.72, 0.22, 0.9)
+
+[node name="Vela5" type="ColorRect" parent="Decoracao" index="13"]
+offset_left = 784.0
+offset_top = 345.0
+offset_right = 804.0
+offset_bottom = 377.0
+mouse_filter = 2
+color = Color(0.84, 0.91, 0.94, 0.85)
+
+[node name="ChamaVela5" type="ColorRect" parent="Decoracao" index="14"]
+offset_left = 788.0
+offset_top = 331.0
+offset_right = 800.0
+offset_bottom = 343.0
+mouse_filter = 2
+color = Color(0.96, 0.72, 0.22, 0.9)
+
+[node name="ChamaEsq" type="ColorRect" parent="Decoracao" index="15"]
+offset_left = 256.0
+offset_top = 181.0
+offset_right = 292.0
+offset_bottom = 205.0
+mouse_filter = 2
+color = Color(0.96, 0.72, 0.22, 0.9)
+
+[node name="ChamaDir" type="ColorRect" parent="Decoracao" index="16"]
+offset_left = 860.0
+offset_top = 181.0
+offset_right = 896.0
+offset_bottom = 205.0
+mouse_filter = 2
+color = Color(0.96, 0.72, 0.22, 0.9)
+
 [node name="SpawnsInimigos" type="Node2D" parent="Conteudo" index="0"]
 
 [node name="Inimigo_1" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="0"]
-position = Vector2(365, 568)
+position = Vector2(350, 568)
 script = ExtResource("9_spawn")
 tipo_inimigo = "segmentation_fault"
 tipos_possiveis = 7
 
 [node name="Inimigo_2" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="1"]
-position = Vector2(838, 568)
+position = Vector2(810, 568)
 script = ExtResource("9_spawn")
+tipo_inimigo = "memory_leak"
+tipos_possiveis = 7
+
+[node name="Inimigo_3" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="2"]
+position = Vector2(415, 343)
+script = ExtResource("9_spawn")
+tipo_inimigo = "null_pointer"
+tipos_possiveis = 7
+
+[node name="Inimigo_4" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="3"]
+position = Vector2(735, 343)
+script = ExtResource("9_spawn")
+tipo_inimigo = "syntax_error"
 tipos_possiveis = 7
