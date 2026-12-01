@@ -227,8 +227,10 @@ func _physics_process(_delta: float) -> void:
 		if jogador.grapple_liberado and not grapple_realizado and Input.is_action_just_pressed("grapple_final"):
 			if jogador.global_position.distance_to(_marcador("AncoraGrapple").global_position) <= 285.0:
 				grapple_realizado = true
+				var direcao_gancho: float = signf(_marcador("AncoraGrapple").global_position.x - jogador.global_position.x)
 				jogador.preparar_para_nova_sala()
 				jogador.global_position = _marcador("DestinoGrapple").global_position
+				jogador.visual.tocar_evento(&"grapple", direcao_gancho)
 				queue_redraw()
 		if grapple_realizado and not final_ativado:
 			if jogador.global_position.distance_to(_marcador("Altar").global_position) <= 90.0:

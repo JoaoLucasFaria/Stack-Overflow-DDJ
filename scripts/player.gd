@@ -65,6 +65,7 @@ var pulo_duplo_liberado: bool = false
 var grapple_liberado: bool = false
 
 @onready var dash_component: DashComponent = $DashComponent
+@onready var visual = $Visual
 
 
 func _ready() -> void:
@@ -84,6 +85,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	visual.deslizando = false
 	_atualizar_plataformas_ignoradas()
 	lentidao_deadlock_restante = maxf(0.0, lentidao_deadlock_restante - delta)
 	if lentidao_deadlock_restante <= 0.0:
@@ -95,11 +97,11 @@ func _physics_process(delta: float) -> void:
 	if tempo_travamento_overflow_restante > 0.0:
 		tempo_travamento_overflow_restante = maxf(0.0, tempo_travamento_overflow_restante - delta)
 		velocity = Vector2.ZERO
-		$ColorRect.modulate = Color(1.0, 0.42, 0.32, 1.0)
+		visual.modulate = Color(1.0, 0.42, 0.32, 1.0)
 		return
 
 	# Feedback visual durante a invencibilidade
-	$ColorRect.modulate = Color(
+	visual.modulate = Color(
 	1.0, 1.0, 1.0,
 	0.45 if tempo_iframes > 0.0 else 1.0
 )
@@ -152,11 +154,14 @@ func _physics_process(delta: float) -> void:
 		jumps_remaining = quantidade_pulos_disponiveis()
 
 	# Deslizamento: apenas enquanto cai e pressiona contra uma parede.
+	if segurando_parede and velocity.y > 0.0:
+		visual.deslizando = true
 	if segurando_parede and velocity.y > velocidade_maxima_wall_slide:
 		velocity.y = velocidade_maxima_wall_slide
 
 	# Wall Jump: nao consome os pulos aereos, sempre disponivel desde o inicio.
 	if pediu_pulo and segurando_parede:
+		visual.deslizando = false
 		velocity.x = normal_parede.x * impulso_wall_jump_x
 		velocity.y = impulso_wall_jump_y
 		tempo_trava_wall_jump = trava_direcao_wall_jump
@@ -166,6 +171,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if pediu_pulo and jumps_remaining > 0:
+		if not no_chao and pulo_duplo_liberado:
+			visual.tocar_evento(&"double_jump")
 		velocity.y = JUMP_VELOCITY
 		jumps_remaining -= 1
 		jump_released = false
@@ -435,6 +442,7 @@ func morrer() -> void:
 
 
 func preparar_para_nova_sala() -> void:
+	visual.limpar_estado()
 	## Mantém a vida e os desbloqueios. Reinicia apenas estados transitórios.
 	_finalizar_descida()
 	velocity = Vector2.ZERO
