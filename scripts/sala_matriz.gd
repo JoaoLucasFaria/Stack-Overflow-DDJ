@@ -224,7 +224,7 @@ func _physics_process(_delta: float) -> void:
 			jogador.preparar_para_nova_sala()
 			jogador.global_position = ponto_retorno_abismo
 	elif tipo == "final":
-		if jogador.grapple_liberado and not grapple_realizado and Input.is_action_just_pressed("grapple_final"):
+		if jogador.grapple_liberado and not grapple_realizado and not jogador.usando_recovery_flask() and Input.is_action_just_pressed("grapple_final"):
 			if jogador.global_position.distance_to(_marcador("AncoraGrapple").global_position) <= 285.0:
 				grapple_realizado = true
 				jogador.preparar_para_nova_sala()
