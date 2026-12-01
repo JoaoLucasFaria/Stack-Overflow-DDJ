@@ -94,7 +94,7 @@ func descricao_nivel(id: StringName, lvl: int = -1) -> String:
 		&"recursive_call":
 			var acertos: Array[int] = [4, 4, 3, 3, 2]
 			var potencia: Array[int] = [30, 45, 50, 65, 75]
-			return "A cada %d acertos basicos que causam dano, repete %d%% do dano base no mesmo alvo. O eco nao ativa outros Patches." % [acertos[lvl - 1], potencia[lvl - 1]]
+			return "A cada %d acertos basicos que causam dano, repete %d%% do dano antes do critico no mesmo alvo. O eco nao ativa outros Patches." % [acertos[lvl - 1], potencia[lvl - 1]]
 		&"critical_exception":
 			return "%d%% de chance de causar dano extra igual a %d%% do dano base do ataque (arredondado para cima)." % [5 * lvl, 50 + 10 * lvl]
 		&"heap_alloc":

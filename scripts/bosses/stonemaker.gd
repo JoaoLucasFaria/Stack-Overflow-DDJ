@@ -35,7 +35,7 @@ signal dash_clash
 @export_range(0.1, 2.0, 0.05) var recuperacao_fase_1: float = 0.75
 @export_range(0.1, 2.0, 0.05) var recuperacao_fase_2: float = 0.52
 @export_range(0.1, 2.0, 0.05) var recuperacao_fase_3: float = 0.38
-@export_range(0.5, 2.0, 0.05) var atordoamento_dash_clash: float = 3.0
+@export_range(0.5, 3.0, 0.05) var atordoamento_dash_clash: float = 3.0
 @export_range(0.1, 0.9, 0.05) var limiar_terceira_fase: float = 0.3
 
 var estado: int = Estado.PERSEGUINDO
