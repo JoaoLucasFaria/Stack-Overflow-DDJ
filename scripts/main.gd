@@ -171,7 +171,7 @@ func _configurar_camera_sala() -> void:
 		return
 	var tipo: String = sala_atual.dados.get("tipo", "")
 	var modelo: String = sala_atual.scene_file_path.get_file()
-	var zoom_sala: float = 1.75
+	var zoom_sala: float = 1.40
 	if tipo.begins_with("boss") or tipo == "exception" or tipo == "final":
 		zoom_sala = 1.0
 	elif tipo in ["bloqueio_pulo", "bloqueio_dash"] or modelo in SALAS_CAMERA_ABERTA:
