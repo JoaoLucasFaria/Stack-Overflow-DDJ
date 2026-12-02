@@ -189,6 +189,7 @@ func _ao_nucleo_atingido(_restantes: int, _rompeu: bool) -> void:
 		return
 	queda_forcada = true
 	tremor_restante = DURACAO_TREMOR
+	jogador.cancelar_recovery_flask()
 	jogador.set_physics_process(false)
 	if is_instance_valid(ataque_jogador):
 		ataque_jogador.set_physics_process(false)
