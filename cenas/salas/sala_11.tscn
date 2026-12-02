@@ -1,7 +1,7 @@
-[gd_scene load_steps=12 format=3 uid="uid://dcbdced6vfvm0"]
+[gd_scene format=3 uid="uid://dcbdced6vfvm0"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
-[ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="9_spawn"]
+[ext_resource type="PackedScene" uid="uid://db2s4hti3k06b" path="res://cenas/salas/espinhos.tscn" id="2_espinhos"]
 
 [sub_resource type="RectangleShape2D" id="shape_1"]
 size = Vector2(26, 496)
@@ -24,140 +24,207 @@ size = Vector2(514, 48)
 [sub_resource type="RectangleShape2D" id="shape_7"]
 size = Vector2(514, 48)
 
-[sub_resource type="RectangleShape2D" id="shape_8"]
-size = Vector2(205, 13)
+[sub_resource type="RectangleShape2D" id="shape_torre_esq"]
+size = Vector2(45, 470)
 
-[sub_resource type="RectangleShape2D" id="shape_9"]
-size = Vector2(175, 13)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bfl3f"]
+size = Vector2(29.75, 242)
 
-[node name="sala_11" instance=ExtResource("1_base")]
+[sub_resource type="RectangleShape2D" id="shape_torre_dir"]
+size = Vector2(46, 470)
+
+[sub_resource type="RectangleShape2D" id="shape_plat_topo"]
+size = Vector2(140, 13)
+
+[sub_resource type="RectangleShape2D" id="shape_plat_centro_baixa"]
+size = Vector2(120, 13)
+
+[sub_resource type="RectangleShape2D" id="shape_plat_dir"]
+size = Vector2(150, 13)
+
+[node name="sala_11" unique_id=242371775 instance=ExtResource("1_base")]
 mascara_saidas = 11
 
-[node name="ParedeEsqAcima" type="StaticBody2D" parent="Contorno" index="0"]
+[node name="ParedeEsqAcima" type="StaticBody2D" parent="Contorno" index="0" unique_id=638509351]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeEsqAcima" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeEsqAcima" index="0" unique_id=917599892]
 position = Vector2(13, 248)
 shape = SubResource("shape_1")
 
-[node name="Visual" type="ColorRect" parent="Contorno/ParedeEsqAcima" index="1"]
+[node name="Visual" type="ColorRect" parent="Contorno/ParedeEsqAcima" index="1" unique_id=1087721502]
 offset_right = 26.0
 offset_bottom = 496.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="ParedeEsqAbaixo" type="StaticBody2D" parent="Contorno" index="1"]
+[node name="ParedeEsqAbaixo" type="StaticBody2D" parent="Contorno" index="1" unique_id=1973948346]
 position = Vector2(0, 600)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeEsqAbaixo" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeEsqAbaixo" index="0" unique_id=114764330]
 position = Vector2(13, 24)
 shape = SubResource("shape_2")
 
-[node name="Visual" type="ColorRect" parent="Contorno/ParedeEsqAbaixo" index="1"]
+[node name="Visual" type="ColorRect" parent="Contorno/ParedeEsqAbaixo" index="1" unique_id=1935441612]
 offset_right = 26.0
 offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="ParedeDirAcima" type="StaticBody2D" parent="Contorno" index="2"]
+[node name="ParedeDirAcima" type="StaticBody2D" parent="Contorno" index="2" unique_id=277849383]
 position = Vector2(1126, 0)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeDirAcima" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeDirAcima" index="0" unique_id=514915450]
 position = Vector2(13, 248)
 shape = SubResource("shape_3")
 
-[node name="Visual" type="ColorRect" parent="Contorno/ParedeDirAcima" index="1"]
+[node name="Visual" type="ColorRect" parent="Contorno/ParedeDirAcima" index="1" unique_id=1798293795]
 offset_right = 26.0
 offset_bottom = 496.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="ParedeDirAbaixo" type="StaticBody2D" parent="Contorno" index="3"]
+[node name="ParedeDirAbaixo" type="StaticBody2D" parent="Contorno" index="3" unique_id=2061816125]
 position = Vector2(1126, 600)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeDirAbaixo" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ParedeDirAbaixo" index="0" unique_id=1788573887]
 position = Vector2(13, 24)
 shape = SubResource("shape_4")
 
-[node name="Visual" type="ColorRect" parent="Contorno/ParedeDirAbaixo" index="1"]
+[node name="Visual" type="ColorRect" parent="Contorno/ParedeDirAbaixo" index="1" unique_id=2042568969]
 offset_right = 26.0
 offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="Teto" type="StaticBody2D" parent="Contorno" index="4"]
+[node name="Teto" type="StaticBody2D" parent="Contorno" index="4" unique_id=1819598146]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/Teto" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/Teto" index="0" unique_id=2126405716]
 position = Vector2(576, 13)
 shape = SubResource("shape_5")
 
-[node name="Visual" type="ColorRect" parent="Contorno/Teto" index="1"]
+[node name="Visual" type="ColorRect" parent="Contorno/Teto" index="1" unique_id=576216479]
 offset_right = 1152.0
 offset_bottom = 26.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="PisoEsq" type="StaticBody2D" parent="Contorno" index="5"]
+[node name="PisoEsq" type="StaticBody2D" parent="Contorno" index="5" unique_id=2068531242]
 position = Vector2(0, 600)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/PisoEsq" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/PisoEsq" index="0" unique_id=1773882907]
 position = Vector2(257, 24)
 shape = SubResource("shape_6")
 
-[node name="Visual" type="ColorRect" parent="Contorno/PisoEsq" index="1"]
+[node name="Visual" type="ColorRect" parent="Contorno/PisoEsq" index="1" unique_id=1948213732]
 offset_right = 514.0
 offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="PisoDir" type="StaticBody2D" parent="Contorno" index="6"]
+[node name="PisoDir" type="StaticBody2D" parent="Contorno" index="6" unique_id=596805941]
 position = Vector2(638, 600)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/PisoDir" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/PisoDir" index="0" unique_id=648467352]
 position = Vector2(257, 24)
 shape = SubResource("shape_7")
 
-[node name="Visual" type="ColorRect" parent="Contorno/PisoDir" index="1"]
+[node name="Visual" type="ColorRect" parent="Contorno/PisoDir" index="1" unique_id=732305643]
 offset_right = 514.0
 offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="PatamarEsquerdo" type="StaticBody2D" parent="Plataformas" index="0"]
-position = Vector2(155, 486)
+[node name="TorreWallJumpEsq" type="StaticBody2D" parent="Contorno" index="7" unique_id=755432793]
+position = Vector2(440, 130)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PatamarEsquerdo" index="0"]
-position = Vector2(102.5, 6.5)
-shape = SubResource("shape_8")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/TorreWallJumpEsq" index="0" unique_id=342019817]
+position = Vector2(23, 235)
+shape = SubResource("shape_torre_esq")
+
+[node name="Visual" type="ColorRect" parent="Contorno/TorreWallJumpEsq" index="1" unique_id=1776613615]
+offset_right = 46.0
+offset_bottom = 470.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="TorreWallJumpEsq2" type="StaticBody2D" parent="Contorno" index="8" unique_id=990995728]
+position = Vector2(440, 130)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/TorreWallJumpEsq2" index="0" unique_id=1409284184]
+position = Vector2(-164.875, 187)
+shape = SubResource("RectangleShape2D_bfl3f")
+
+[node name="Visual" type="ColorRect" parent="Contorno/TorreWallJumpEsq2" index="1" unique_id=211972458]
+offset_left = -184.0
+offset_top = 69.0
+offset_right = -150.0
+offset_bottom = 312.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="TorreWallJumpDir" type="StaticBody2D" parent="Contorno" index="9" unique_id=29759172]
+position = Vector2(666, 130)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/TorreWallJumpDir" index="0" unique_id=631685700]
+position = Vector2(23, 235)
+shape = SubResource("shape_torre_dir")
+
+[node name="Visual" type="ColorRect" parent="Contorno/TorreWallJumpDir" index="1" unique_id=1224026265]
+offset_right = 46.0
+offset_bottom = 470.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="PlatTopoCentral" type="StaticBody2D" parent="Plataformas" index="0" unique_id=2066447580]
+position = Vector2(506, 115)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PlatTopoCentral" index="0" unique_id=1243233047]
+position = Vector2(70, 6.5)
+shape = SubResource("shape_plat_topo")
 one_way_collision = true
 
-[node name="Visual" type="ColorRect" parent="Plataformas/PatamarEsquerdo" index="1"]
-offset_right = 205.0
+[node name="Visual" type="ColorRect" parent="Plataformas/PlatTopoCentral" index="1" unique_id=1666195809]
+offset_right = 140.0
 offset_bottom = 13.0
 mouse_filter = 2
 color = Color(0.31, 0.64, 0.73, 1)
 
-[node name="PatamarDireito" type="StaticBody2D" parent="Plataformas" index="1"]
-position = Vector2(770, 455)
+[node name="PlatCentroBaixa" type="StaticBody2D" parent="Plataformas" index="1" unique_id=416610767]
+position = Vector2(516, 540)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PatamarDireito" index="0"]
-position = Vector2(87.5, 6.5)
-shape = SubResource("shape_9")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PlatCentroBaixa" index="0" unique_id=413110634]
+position = Vector2(60, 6.5)
+shape = SubResource("shape_plat_centro_baixa")
 one_way_collision = true
 
-[node name="Visual" type="ColorRect" parent="Plataformas/PatamarDireito" index="1"]
-offset_right = 175.0
+[node name="Visual" type="ColorRect" parent="Plataformas/PlatCentroBaixa" index="1" unique_id=2140008927]
+offset_right = 120.0
 offset_bottom = 13.0
 mouse_filter = 2
 color = Color(0.31, 0.64, 0.73, 1)
 
-[node name="BordaEsq" type="ColorRect" parent="Decoracao" index="0"]
+[node name="PlatDireitaBaixa" type="StaticBody2D" parent="Plataformas" index="2" unique_id=274199766]
+position = Vector2(885, 475)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PlatDireitaBaixa" index="0" unique_id=841208020]
+position = Vector2(75, 6.5)
+shape = SubResource("shape_plat_dir")
+one_way_collision = true
+
+[node name="Visual" type="ColorRect" parent="Plataformas/PlatDireitaBaixa" index="1" unique_id=1635791151]
+offset_right = 150.0
+offset_bottom = 13.0
+mouse_filter = 2
+color = Color(0.31, 0.64, 0.73, 1)
+
+[node name="BordaEsq" type="ColorRect" parent="Decoracao" index="0" unique_id=407447384]
 offset_top = 490.0
 offset_right = 26.0
 offset_bottom = 495.0
 mouse_filter = 2
 color = Color(0.28, 0.76, 0.71, 1)
 
-[node name="BordaDir" type="ColorRect" parent="Decoracao" index="1"]
+[node name="BordaDir" type="ColorRect" parent="Decoracao" index="1" unique_id=982295536]
 offset_left = 1126.0
 offset_top = 490.0
 offset_right = 1152.0
@@ -165,7 +232,7 @@ offset_bottom = 495.0
 mouse_filter = 2
 color = Color(0.28, 0.76, 0.71, 1)
 
-[node name="BordaBaixo" type="ColorRect" parent="Decoracao" index="2"]
+[node name="BordaBaixo" type="ColorRect" parent="Decoracao" index="2" unique_id=1010169028]
 offset_left = 514.0
 offset_top = 600.0
 offset_right = 638.0
@@ -173,18 +240,76 @@ offset_bottom = 605.0
 mouse_filter = 2
 color = Color(0.28, 0.76, 0.71, 1)
 
-[node name="SpawnsInimigos" type="Node2D" parent="Conteudo" index="0"]
+[node name="SpawnsInimigos" type="Node2D" parent="Conteudo" index="0" unique_id=1511239270]
 
-[node name="Inimigo_1" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="0"]
-position = Vector2(365, 568)
-script = ExtResource("9_spawn")
-tipo_inimigo = "segmentation_fault"
-tipos_possiveis = 7
+[node name="EspinhosParedeExtremaEsq" parent="Conteudo" index="1" unique_id=421822334 instance=ExtResource("2_espinhos")]
+position = Vector2(26, 25)
+direcao = 3
+quantidade = 19
 
-[node name="Inimigo_2" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="1"]
-position = Vector2(838, 568)
-script = ExtResource("9_spawn")
-tipos_possiveis = 7
+[node name="EspinhosTorreEsqExtBaixo" parent="Conteudo" index="2" unique_id=532231925 instance=ExtResource("2_espinhos")]
+position = Vector2(424, 548)
+direcao = 2
+quantidade = 2
+
+[node name="EspinhosTorreEsqExtMeio" parent="Conteudo" index="3" unique_id=1425789641 instance=ExtResource("2_espinhos")]
+position = Vector2(426, 499)
+direcao = 2
+quantidade = 2
+
+[node name="EspinhosTorreEsqExtMeio2" parent="Conteudo" index="4" unique_id=1062752753 instance=ExtResource("2_espinhos")]
+position = Vector2(425, 279)
+direcao = 2
+quantidade = 2
+
+[node name="EspinhosTorreEsqExtAlto" parent="Conteudo" index="5" unique_id=1066186599 instance=ExtResource("2_espinhos")]
+position = Vector2(426, 330)
+direcao = 2
+quantidade = 2
+
+[node name="EspinhosTorreEsqIntBaixo" parent="Conteudo" index="6" unique_id=1938565544 instance=ExtResource("2_espinhos")]
+position = Vector2(486, 450)
+direcao = 3
+quantidade = 4
+
+[node name="EspinhosTorreEsqIntAlto" parent="Conteudo" index="7" unique_id=1623993260 instance=ExtResource("2_espinhos")]
+position = Vector2(486, 225)
+direcao = 3
+quantidade = 4
+
+[node name="EspinhosTorreEsqIntAlto2" parent="Conteudo" index="8" unique_id=1833622908 instance=ExtResource("2_espinhos")]
+position = Vector2(290, 161)
+direcao = 3
+quantidade = 4
+
+[node name="EspinhosTorreEsqIntAlto3" parent="Conteudo" index="9" unique_id=866467356 instance=ExtResource("2_espinhos")]
+position = Vector2(291, 376)
+direcao = 3
+quantidade = 4
+
+[node name="EspinhosTorreDirIntBaixo" parent="Conteudo" index="10" unique_id=1400936974 instance=ExtResource("2_espinhos")]
+position = Vector2(652, 350)
+direcao = 2
+quantidade = 4
+
+[node name="EspinhosTorreDirIntAlto" parent="Conteudo" index="11" unique_id=1582691974 instance=ExtResource("2_espinhos")]
+position = Vector2(652, 150)
+direcao = 2
+quantidade = 3
+
+[node name="EspinhosTorreDirExtAlto" parent="Conteudo" index="12" unique_id=330848299 instance=ExtResource("2_espinhos")]
+position = Vector2(712, 225)
+direcao = 3
+quantidade = 5
+
+[node name="EspinhosTorreDirExtBaixo" parent="Conteudo" index="13" unique_id=545040407 instance=ExtResource("2_espinhos")]
+position = Vector2(712, 475)
+direcao = 3
+quantidade = 5
+
+[node name="EspinhosChaoDireita" parent="Conteudo" index="14" unique_id=810026509 instance=ExtResource("2_espinhos")]
+position = Vector2(720, 586)
+quantidade = 12
 
 [node name="SpawnCima" parent="Pontos" index="3"]
-position = Vector2(572, 507)
+position = Vector2(576, 510)
