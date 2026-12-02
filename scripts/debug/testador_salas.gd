@@ -107,5 +107,6 @@ func _ao_atravessar_saida(direcao: Vector2i) -> void:
 	print("[TESTADOR] Transicao detectada: ", direcao)
 	jogador.preparar_para_nova_sala()
 	jogador.global_position = sala_atual.spawn_para_entrada(_direcao_da_entrada())
+	_atualizar_camera(true)
 	posicao_segura_atual = jogador.global_position
 	protecao_entrada_restante = TEMPO_PROTECAO_ENTRADA

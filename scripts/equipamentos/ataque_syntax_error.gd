@@ -33,4 +33,4 @@ func consumir() -> Dictionary:
 
 
 func _draw() -> void:
-	draw_arc(Vector2.ZERO, 30.0, -PI * 0.8, PI * 0.8, 18, Color(1.0, 0.42, 0.25, 0.95), 4.0)
+	draw_arc(Vector2(0, -15), 46.0, -PI * 0.8, PI * 0.8, 18, Color(1.0, 0.42, 0.25, 0.95), 4.0)

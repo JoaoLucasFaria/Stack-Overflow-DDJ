@@ -54,6 +54,7 @@ var tempo_mensagem: float = 0.0
 var em_transicao: bool = false
 ## Bloqueia uma segunda transição logo após a entrada em um módulo.
 ## O disparo real exige também atravessar o limite físico da sala.
+const SALAS_CAMERA_ABERTA: Array[String] = ["sala_01.tscn", "sala_02.tscn", "sala_armadilha_horizontal.tscn"]
 const TEMPO_PROTECAO_ENTRADA: float = 0.30
 const MARGEM_RECUPERACAO: float = 115.0
 var protecao_entrada_restante: float = 0.0
@@ -64,12 +65,12 @@ var teleporte_item_ativo: bool = false
 
 func _ready() -> void:
 	add_to_group("main_campanha")
-	# O mundo mantem 1152x648, desenhado abaixo da HUD de 72px.
-	# A camera fixa evita perder o enquadramento ao sair das arenas de boss.
 	camera_principal = Camera2D.new()
 	camera_principal.name = "CameraCampanha"
-	camera_principal.position = Vector2(576.0, 288.0)
+	camera_principal.position_smoothing_enabled = true
+	camera_principal.position_smoothing_speed = 6.5
 	add_child(camera_principal)
+	get_viewport().size_changed.connect(_configurar_camera_sala)
 	camera_principal.make_current()
 	mapa = CENA_MAPA.new() as MapaMatriz
 	mapa.gerar(
@@ -144,6 +145,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_atualizar_camera()
 	if Input.is_action_just_pressed("reiniciar_partida"):
 		get_tree().reload_current_scene()
 		return
@@ -162,6 +164,42 @@ func _process(delta: float) -> void:
 			mensagem = ""
 	_atualizar_dica()
 	hud.atualizar(mapa, coordenada_atual, jogador, chefes_derrotados, mensagem)
+
+
+func _configurar_camera_sala() -> void:
+	if not is_instance_valid(sala_atual) or not camera_principal.is_current():
+		return
+	var tipo: String = sala_atual.dados.get("tipo", "")
+	var modelo: String = sala_atual.scene_file_path.get_file()
+	var zoom_sala: float = 1.40
+	if tipo.begins_with("boss") or tipo == "exception" or tipo == "final":
+		zoom_sala = 1.0
+	elif tipo in ["bloqueio_pulo", "bloqueio_dash"] or modelo in SALAS_CAMERA_ABERTA:
+		zoom_sala = 1.25
+	var tela: Vector2 = get_viewport().get_visible_rect().size
+	var zoom_minimo: float = maxf(tela.x / SalaMatriz.LARGURA, maxf(tela.y - HUDSuperior.ALTURA, 1.0) / SalaMatriz.ALTURA)
+	camera_principal.zoom = Vector2.ONE * maxf(zoom_sala, zoom_minimo)
+	var origem: Vector2 = sala_atual.global_position
+	camera_principal.limit_left = ceili(origem.x)
+	camera_principal.limit_right = floori(origem.x + SalaMatriz.LARGURA)
+	# A primeira faixa do viewport fica coberta pelo HUD opaco.
+	camera_principal.limit_top = ceili(origem.y - HUDSuperior.ALTURA / camera_principal.zoom.y)
+	camera_principal.limit_bottom = floori(origem.y + SalaMatriz.ALTURA)
+	_atualizar_camera(true)
+
+
+func _atualizar_camera(imediato: bool = false) -> void:
+	if not camera_principal.is_current() or not is_instance_valid(jogador):
+		return
+	var zoom_atual: float = camera_principal.zoom.y
+	var meia_tela: Vector2 = get_viewport().get_visible_rect().size / (2.0 * zoom_atual)
+	var minimo: Vector2 = Vector2(camera_principal.limit_left, camera_principal.limit_top) + meia_tela
+	var maximo: Vector2 = Vector2(camera_principal.limit_right, camera_principal.limit_bottom) - meia_tela
+	var alvo: Vector2 = jogador.global_position + Vector2(20.0, 20.0 - HUDSuperior.ALTURA / (2.0 * zoom_atual))
+	camera_principal.global_position = alvo.clamp(minimo, maximo.max(minimo))
+	if imediato:
+		camera_principal.reset_smoothing()
+		camera_principal.force_update_scroll()
 
 
 func _physics_process(delta: float) -> void:
@@ -193,6 +231,7 @@ func _recuperar_posicao_segura() -> void:
 		return
 	jogador.preparar_para_nova_sala()
 	jogador.global_position = posicao_segura_atual
+	_atualizar_camera(true)
 	protecao_entrada_restante = TEMPO_PROTECAO_ENTRADA
 	push_warning("Jogador recuperado após sair dos limites do módulo sem conexão válida.")
 
@@ -294,6 +333,7 @@ func _entrar_sala(destino: Vector2i, direcao: Vector2i) -> void:
 	move_child(jogador, get_child_count() - 1)
 	jogador.preparar_para_nova_sala()
 	jogador.global_position = sala_atual.spawn_para_entrada(direcao)
+	_configurar_camera_sala()
 	posicao_segura_atual = jogador.global_position
 	# Ignora qualquer sobreposição residual do quadro de física anterior.
 	protecao_entrada_restante = TEMPO_PROTECAO_ENTRADA
@@ -548,6 +588,7 @@ func _realizar_teleporte(destino: Vector2i, consumir_item: bool = false) -> void
 	if terminal != null:
 		jogador.preparar_para_nova_sala()
 		jogador.global_position = terminal.global_position + Vector2(-20.0, -41.0)
+		_atualizar_camera(true)
 		posicao_segura_atual = jogador.global_position
 	protecao_entrada_restante = TEMPO_PROTECAO_ENTRADA
 	if consumir_item:
