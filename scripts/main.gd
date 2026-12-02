@@ -288,6 +288,7 @@ func _ao_atravessar_saida(direcao: Vector2i) -> void:
 		posicao_segura_atual = jogador.global_position
 		protecao_entrada_restante = TEMPO_PROTECAO_ENTRADA
 		return
+	jogador.cancelar_recovery_flask()
 	em_transicao = true
 	# A troca acontece após o frame físico, evitando remover colisões no meio da simulação.
 	call_deferred("_entrar_sala", destino, direcao)
@@ -377,6 +378,7 @@ func _ao_vencer() -> void:
 		return
 	partida_terminou = true
 	if is_instance_valid(jogador):
+		jogador.cancelar_recovery_flask()
 		jogador.set_physics_process(false)
 	_aviso("return();  Loop infinito encerrado!", 999.0)
 	hud.mostrar_vitoria()
