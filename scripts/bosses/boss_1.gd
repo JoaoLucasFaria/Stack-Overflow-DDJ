@@ -10,10 +10,10 @@ enum Estado { ESPERA, AVISO, RECUPERACAO, EXPOSTO, IMPACTO }
 enum Ataque { RAJADA_DIRECIONADA, CORTINA_NO_POCO, LASER_RASTEIRO }
 
 @export_category("Escudo e fase")
-@export_range(2.0, 20.0, 0.5) var segundos_escudo_aberto: float = 11.0
+@export_range(2.0, 20.0, 0.5) var segundos_escudo_aberto: float = 13.0
 @export_range(1, 6, 1) var golpes_nucleo_para_abrir: int = 3
 @export_range(0.3, 3.0, 0.05) var segundos_impacto: float = 1.35
-@export_range(0.2, 3.0, 0.05) var aviso_ataque: float = 0.72
+@export_range(0.2, 3.0, 0.05) var aviso_ataque: float = 0.80
 @export_range(0.2, 3.0, 0.05) var recuperacao_ataque: float = 0.82
 @export_range(1, 10, 1) var dano_ataques: int = 1
 

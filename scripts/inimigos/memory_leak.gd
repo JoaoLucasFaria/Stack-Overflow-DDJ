@@ -8,7 +8,7 @@ enum EstadoAtaque { PERSEGUINDO, SALTANDO, RECUPERANDO }
 
 @export_category("Crescimento")
 @export var escala_maxima: float = 4.0
-@export var segundos_para_crescer: float = 14.0
+@export var segundos_para_crescer: float = 18.0
 @export_range(0, 100, 1) var vida_extra_no_maximo: int = 5
 @export_range(0, 20, 1) var dano_extra_no_maximo: int = 2
 
@@ -21,7 +21,7 @@ enum EstadoAtaque { PERSEGUINDO, SALTANDO, RECUPERANDO }
 @export_range(18.0, 54.0, 1.0) var altura_onda_maxima: float = 54.0
 @export_range(20.0, 34.0, 1.0) var largura_onda_maxima: float = 34.0
 @export_range(50.0, 1200.0, 10.0) var alcance_onda_inicial: float = 165.0
-@export_range(50.0, 1200.0, 10.0) var alcance_onda_maximo: float = 1150.0
+@export_range(50.0, 1200.0, 10.0) var alcance_onda_maximo: float = 900.0
 @export_range(100.0, 500.0, 5.0) var velocidade_onda_inicial: float = 285.0
 @export_range(100.0, 500.0, 5.0) var velocidade_onda_maxima: float = 425.0
 

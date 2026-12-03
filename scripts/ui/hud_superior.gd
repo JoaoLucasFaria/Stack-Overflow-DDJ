@@ -20,6 +20,9 @@ var nome_q: Label
 var nome_e: Label
 var recarga_q: Label
 var recarga_e: Label
+var texto_flask: Label
+var progresso_flask: ProgressBar
+var tempo_feedback_flask: float = 0.0
 var habilidade_pulo: Label
 var habilidade_dash: Label
 var habilidade_grapple: Label
@@ -31,7 +34,9 @@ var ultimo_alerta: bool = false
 func configurar(alvo: Jogador, itens: EquipamentosAtivos) -> void:
 	jogador = alvo
 	inventario = itens
+	jogador.recovery_flask_alterado.connect(_ao_recovery_flask_alterado)
 	atualizar()
+	_ao_recovery_flask_alterado(false)
 
 
 func _ready() -> void:
@@ -60,14 +65,21 @@ func _ready() -> void:
 	texto_vida = _criar_rotulo("", Vector2(75, 10), Vector2(158, 20), 12, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	texto_stack = _criar_rotulo("", Vector2(75, 38), Vector2(158, 20), 12, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 
-	_criar_quadro(Vector2(250, 9), Vector2(239, 54))
-	_criar_quadro(Vector2(497, 9), Vector2(239, 54))
+	_criar_quadro(Vector2(250, 9), Vector2(181, 54))
+	_criar_quadro(Vector2(438, 9), Vector2(181, 54))
 	_criar_rotulo("Q", Vector2(260, 17), Vector2(24, 20), 19, Color(0.51, 0.91, 0.87))
-	_criar_rotulo("E", Vector2(507, 17), Vector2(24, 20), 19, Color(0.51, 0.91, 0.87))
-	nome_q = _criar_rotulo("", Vector2(289, 13), Vector2(193, 23), 13, TEXTO)
-	nome_e = _criar_rotulo("", Vector2(536, 13), Vector2(193, 23), 13, TEXTO)
-	recarga_q = _criar_rotulo("", Vector2(289, 39), Vector2(185, 18), 12, Color(0.62, 0.94, 0.75))
-	recarga_e = _criar_rotulo("", Vector2(536, 39), Vector2(185, 18), 12, Color(0.62, 0.94, 0.75))
+	_criar_rotulo("E", Vector2(448, 17), Vector2(24, 20), 19, Color(0.51, 0.91, 0.87))
+	nome_q = _criar_rotulo("", Vector2(260, 38), Vector2(161, 20), 11, TEXTO)
+	nome_e = _criar_rotulo("", Vector2(448, 38), Vector2(161, 20), 11, TEXTO)
+	recarga_q = _criar_rotulo("", Vector2(289, 17), Vector2(132, 20), 12, Color(0.62, 0.94, 0.75))
+	recarga_e = _criar_rotulo("", Vector2(477, 17), Vector2(132, 20), 12, Color(0.62, 0.94, 0.75))
+
+	_criar_quadro(Vector2(626, 9), Vector2(110, 54))
+	_criar_rotulo("[C] restore()", Vector2(632, 12), Vector2(98, 18), 13, TEXTO, HORIZONTAL_ALIGNMENT_CENTER)
+	texto_flask = _criar_rotulo("", Vector2(631, 32), Vector2(100, 18), 11, TEXTO, HORIZONTAL_ALIGNMENT_CENTER)
+	progresso_flask = _criar_barra(Vector2(634, 52), Vector2(94, 5), Color(0.58, 0.97, 0.84))
+	progresso_flask.max_value = 1.0
+	progresso_flask.step = 0.0
 
 	_criar_quadro(Vector2(753, 9), Vector2(123, 54))
 	_criar_quadro(Vector2(884, 9), Vector2(123, 54))
@@ -80,8 +92,29 @@ func _ready() -> void:
 	habilidade_grapple = _criar_rotulo("GRAPPLE", Vector2(1020, 35), Vector2(113, 21), 13, APAGADO, HORIZONTAL_ALIGNMENT_CENTER)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	atualizar()
+	if tempo_feedback_flask > 0.0:
+		tempo_feedback_flask = maxf(0.0, tempo_feedback_flask - delta)
+		if tempo_feedback_flask == 0.0:
+			_ao_recovery_flask_alterado(false)
+	if is_instance_valid(jogador) and jogador.usando_recovery_flask():
+		progresso_flask.value = 1.0 - jogador.tempo_recovery_flask / Jogador.RECOVERY_FLASK_DURACAO
+
+
+func _ao_recovery_flask_alterado(recarregado: bool) -> void:
+	if not is_instance_valid(jogador):
+		return
+	if recarregado:
+		tempo_feedback_flask = 1.25
+	elif jogador.usando_recovery_flask():
+		tempo_feedback_flask = 0.0
+	var usando: bool = jogador.usando_recovery_flask()
+	var recarga_visivel: bool = tempo_feedback_flask > 0.0
+	var sufixo: String = " | usando" if usando else (" | recarga" if recarga_visivel else "")
+	texto_flask.text = "%d/%d%s" % [jogador.cargas_recovery_flask, Jogador.RECOVERY_FLASK_CAPACIDADE, sufixo]
+	texto_flask.add_theme_color_override("font_color", Color(0.58, 0.97, 0.84) if usando or recarga_visivel else TEXTO)
+	progresso_flask.value = 1.0 if recarga_visivel else 0.0
 
 
 func atualizar() -> void:

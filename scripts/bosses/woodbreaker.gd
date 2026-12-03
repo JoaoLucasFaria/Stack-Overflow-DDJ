@@ -28,7 +28,7 @@ signal impacto(intensidade: float)
 
 @export_category("Ritmo")
 @export_range(0.3, 3.0, 0.05) var tempo_aviso_fase_1: float = 0.90
-@export_range(0.3, 3.0, 0.05) var tempo_aviso_fase_2: float = 0.67
+@export_range(0.3, 3.0, 0.05) var tempo_aviso_fase_2: float = 0.75
 @export_range(0.3, 3.0, 0.05) var tempo_recuperacao_fase_1: float = 1.10
 @export_range(0.3, 3.0, 0.05) var tempo_recuperacao_fase_2: float = 0.75
 @export_range(1.0, 4.0, 0.05) var tempo_recuperacao_parede: float = 1.7
