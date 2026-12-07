@@ -1,7 +1,7 @@
 extends Area2D
 
 @export var speed: float = 300.0
-@export var dano: int = 3
+@export var dano: int = 2
 @export_range(0.1, 30.0, 0.1) var tempo_de_vida: float = 6.0
 
 var direction: Vector2 = Vector2.RIGHT

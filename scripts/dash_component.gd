@@ -25,7 +25,7 @@ var tempo_cooldown_atual: float = 0.0
 var direcao_dash: int = 1
 
 
-func atualizar(delta: float, no_chao: bool, direcao_olhar: int) -> void:
+func atualizar(delta: float, no_chao: bool, direcao_olhar: int, permitir_inicio: bool = true) -> void:
 	if no_chao:
 		ja_usou_dash_no_ar = false
 
@@ -38,7 +38,7 @@ func atualizar(delta: float, no_chao: bool, direcao_olhar: int) -> void:
 			_finalizar_dash()
 		return
 
-	if not dash_desbloqueado or tempo_cooldown_atual > 0.0:
+	if not permitir_inicio or not dash_desbloqueado or tempo_cooldown_atual > 0.0:
 		return
 	if not Input.is_action_just_pressed("dash"):
 		return

@@ -36,7 +36,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _atacar() -> void:
-	if not is_instance_valid(jogador) or jogador.vida_atual <= 0 or jogador.dash_component.esta_dashing or jogador.esta_travado_por_overflow():
+	if not is_instance_valid(jogador) or jogador.vida_atual <= 0 or jogador.dash_component.esta_dashing or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
+		return
+	if jogador.usando_recovery_flask():
 		return
 
 	var patches: GerenciadorPatches = jogador.patches
@@ -49,10 +51,12 @@ func _atacar() -> void:
 	var equipamentos: EquipamentosAtivos = jogador.get_node_or_null("EquipamentosAtivos") as EquipamentosAtivos
 	if equipamentos != null:
 		modificadores = equipamentos.consumir_modificador_ataque()
-	var dano_golpe: int = dano + int(modificadores.get("dano_extra", 0))
+	var dano_sem_critico: int = dano + int(modificadores.get("dano_extra", 0))
 	if is_instance_valid(patches):
-		dano_golpe += patches.bonus_dano_proximo_ataque()
-		dano_golpe += patches.dano_critico_extra(dano_golpe)
+		dano_sem_critico += patches.bonus_dano_proximo_ataque()
+	var dano_golpe: int = dano_sem_critico
+	if is_instance_valid(patches):
+		dano_golpe += patches.dano_critico_extra(dano_sem_critico)
 	var alcance_extra: float = float(modificadores.get("alcance_extra", 0.0))
 	var alcance_horizontal_golpe: float = alcance_horizontal + alcance_extra
 	var alcance_vertical_golpe: float = alcance_vertical + alcance_extra
@@ -119,7 +123,7 @@ func _atacar() -> void:
 					jogador.reduzir_overflow(stack_reduzido_por_acerto)
 					if is_instance_valid(patches) and not registrou_patch_acerto:
 						registrou_patch_acerto = true
-						patches.registrar_acerto_basico(alvo_unico, dano_golpe)
+						patches.registrar_acerto_basico(alvo_unico, dano_sem_critico)
 
 
 func _draw() -> void:
