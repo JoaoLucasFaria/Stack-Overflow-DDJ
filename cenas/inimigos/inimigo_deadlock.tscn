@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=3 format=3 uid="uid://mg52s703j1n1"]
 
-[ext_resource type="Script" path="res://scripts/inimigos/deadlock.gd" id="1"]
+[ext_resource type="Script" uid="uid://cmjhasnwmof6" path="res://scripts/inimigos/deadlock.gd" id="1"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(34, 34)
@@ -9,11 +9,9 @@ size = Vector2(34, 34)
 collision_layer = 2
 script = ExtResource("1")
 vida_maxima = 4
-dano = 1
+item_id = &"deadlock"
 nome_visivel = "Deadlock"
 velocidade = 0.0
-item_id = &"deadlock"
-chance_drop_percentual = 35
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")

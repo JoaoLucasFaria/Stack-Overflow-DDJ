@@ -1,7 +1,11 @@
 extends Area2D
 
-## Sinal em tres arcos tipo Wi-Fi. Viaja em linha reta, atravessa
-## paredes/plataformas e desaparece depois do alcance maximo.
+## Cursor de referencia invalida que atravessa paredes e plataformas.
+const CONTORNO_CURSOR: PackedVector2Array = [
+	Vector2(21, 0), Vector2(-12, -14), Vector2(-7, -3), Vector2(-16, 3),
+	Vector2(-12, 10), Vector2(-3, 5), Vector2(1, 13), Vector2(21, 0),
+]
+
 var direcao: Vector2 = Vector2.LEFT
 var velocidade: float = 330.0
 var dano: int = 1
@@ -18,7 +22,7 @@ func configurar(nova_direcao: Vector2, nova_velocidade: float, novo_dano: int, n
 
 func _ready() -> void:
 	# So detecta o jogador. Area2D nao bloqueia contra solidos:
-	# os arcos passam atraves de paredes e plataformas.
+	# o cursor passa atraves de paredes e plataformas.
 	collision_layer = 0
 	collision_mask = 1
 	monitoring = true
@@ -35,6 +39,7 @@ func _physics_process(delta: float) -> void:
 	var passo: float = velocidade * delta
 	global_position += direcao * passo
 	percorrido += passo
+	queue_redraw()
 	if percorrido >= alcance_maximo:
 		queue_free()
 
@@ -46,9 +51,18 @@ func _ao_tocar_corpo(corpo: Node2D) -> void:
 
 
 func _draw() -> void:
-	var angulo: float = direcao.angle()
-	var cor: Color = Color(0.43, 0.95, 1.0, 0.92)
-	# Tres arcos concêntricos voltados para a direcao do tiro: )))
-	for raio in [8.0, 15.0, 22.0]:
-		draw_arc(Vector2.ZERO, raio, angulo - 0.92, angulo + 0.92, 24, cor, 3.0, true)
-	draw_circle(Vector2.ZERO, 3.5, Color(0.95, 1.0, 1.0, 1.0))
+	# O bico aponta na direcao da trajetoria, sem girar a forma de colisao.
+	draw_set_transform(Vector2.ZERO, direcao.angle())
+	var fase: int = floori(percorrido / 5.0)
+	for indice in 7:
+		var x: float = -22.0 - posmod(fase * 3 + indice * 7, 14)
+		var y: float = posmod(fase + indice * 5, 17) - 8.0
+		var cor := Color("#df58ea") if indice % 2 == 0 else Color("#51ddea")
+		cor.a = 0.24 + 0.45 * (x + 36.0) / 14.0
+		draw_rect(Rect2(Vector2(x, y), Vector2(2.0 + indice % 3, 1.0 + indice % 2)), cor)
+
+	draw_colored_polygon(CONTORNO_CURSOR.slice(0, -1), Color("#1a1237"))
+	draw_polyline(CONTORNO_CURSOR, Color("#59e7fa"), 2.0)
+	draw_polyline(PackedVector2Array([Vector2(-10, -11), Vector2(16, 0), Vector2(3, 9)]), Color("#d1fbff"), 1.5)
+	draw_line(Vector2(-13, 5), Vector2(-5, 1), Color("#f762d5"), 2.0)
+	draw_rect(Rect2(Vector2(-4.0 + fase % 4, -2.0), Vector2(4, 1)), Color("#bf67ee"))

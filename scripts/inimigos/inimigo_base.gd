@@ -39,7 +39,7 @@ var interrupcao_restante: float = 0.0
 var isca_atual: Node2D
 
 
-@onready var visual: ColorRect = $Visual
+@onready var visual: CanvasItem = $Visual
 @onready var rotulo: Label = $Nome
 
 
@@ -215,6 +215,9 @@ func _morrer() -> void:
 		jogador.patches.registrar_abate_comum()
 	var caiu: bool = randi_range(1, 100) <= chance_drop_percentual
 	derrotado.emit(global_position, item_id, caiu)
+	var sprite := visual as VisualInimigo
+	if sprite != null:
+		sprite.fragmentar(sprite.quadro_morte)
 	queue_free()
 
 

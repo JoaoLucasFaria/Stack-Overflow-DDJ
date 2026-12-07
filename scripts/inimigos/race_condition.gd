@@ -13,6 +13,44 @@ var eco: CharacterBody2D
 var tempo_animacao: float = 0.0
 
 
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if encerrado:
+		return
+	var sprite: VisualInimigo = $Visual
+	rotulo.visible = estado != Estado.DIVIDIDOS
+	sprite.flip_h = direcao < 0.0
+	if tempo_flash > 0.0:
+		sprite.posar(3, Color(1.55, 1.15, 1.4))
+	else:
+		match estado:
+			Estado.AVISO:
+				sprite.posar(3, Color(1.35, 1.12, 1.28))
+			Estado.DIVIDIDOS:
+				var cor: Color = Color(1.25, 1.2, 1.3) if tempo_animacao < 0.26 else Color.WHITE
+				sprite.posar(4, cor)
+			Estado.ABERTURA:
+				var reunindo: bool = relogio > tempo_abertura - 0.25
+				sprite.posar(4 if reunindo else 0)
+			_:
+				var pulso: float = sin(Time.get_ticks_msec() * 0.006) * 0.13
+				sprite.posar(0, Color(1.1 + pulso, 1.1 - pulso, 1.15), absf(velocity.x) > 2.0)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if estado != Estado.DIVIDIDOS or tempo_animacao > 0.26 or not is_instance_valid(eco):
+		return
+	var inicio := Vector2(0, -12)
+	var fim: Vector2 = to_local(eco.global_position)
+	for indice in 9:
+		var t: float = fposmod(float(indice) / 9.0 + tempo_animacao * 3.0, 1.0)
+		var ponto: Vector2 = inicio.lerp(fim, t) + Vector2(indice % 3 * 4 - 4, 0)
+		var cor := Color("#a2fff6") if indice % 2 == 0 else Color("#ee60b6")
+		cor.a = 1.0 - tempo_animacao / 0.26
+		draw_rect(Rect2(ponto.round(), Vector2(2 + indice % 3, 2)), cor)
+
+
 func _pensar(delta: float) -> void:
 	var alvo: Node2D = _alvo_da_ia()
 	if not is_instance_valid(alvo):
@@ -69,6 +107,7 @@ func _criar_eco() -> void:
 
 func _reunir() -> void:
 	if is_instance_valid(eco):
+		eco.call("fragmentar_visual", global_position + Vector2(0, -9))
 		eco.queue_free()
 		eco = null
 	estado = Estado.ABERTURA
@@ -84,5 +123,6 @@ func interromper_ataques(duracao: float = 1.0) -> bool:
 
 func _morrer() -> void:
 	if is_instance_valid(eco):
+		eco.call("fragmentar_visual")
 		eco.queue_free()
 	super._morrer()

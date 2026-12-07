@@ -3,6 +3,7 @@ extends InimigoBase
 ## Null Pointer: inimigo aereo, parado entre teletransportes.
 ## Mantem uma distancia radial fixa do jogador e prioriza pontos livres
 ## com mais altura sobre o chao, para incentivar pulo + ataque para cima.
+const FRAGMENTOS = preload("res://scripts/inimigos/fragmentos_null_pointer.gd")
 const CENA_ONDA: PackedScene = preload("res://cenas/inimigos/onda_wifi_null_pointer.tscn")
 
 enum Estado { AGUARDANDO, AVISO_TELEPORTE, AVISO_DISPARO, RECUPERANDO }
@@ -21,6 +22,8 @@ enum Estado { AGUARDANDO, AVISO_TELEPORTE, AVISO_DISPARO, RECUPERANDO }
 var estado: Estado = Estado.AGUARDANDO
 var temporizador: float = 0.20
 var ultimo_lado: int = 1
+var _tempo_transicao_visual: float = 0.0
+var _quadro_transicao: int = 0
 
 
 func _ready() -> void:
@@ -59,15 +62,22 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if encerrado:
 		return
-	match estado:
-		Estado.AVISO_TELEPORTE:
-			visual.color = Color(0.98, 0.56, 0.94)
-		Estado.AVISO_DISPARO:
-			visual.color = Color(0.42, 0.96, 1.0)
-		Estado.RECUPERANDO:
-			visual.color = Color(0.57, 0.35, 0.77)
-		_:
-			visual.color = Color(0.68, 0.37, 0.93)
+	var sprite: VisualInimigo = $Visual
+	_tempo_transicao_visual = maxf(0.0, _tempo_transicao_visual - delta)
+	if tempo_flash > 0.0:
+		sprite.posar(5, Color(1.5, 0.9, 1.25))
+	elif _tempo_transicao_visual > 0.0:
+		var alfa: float = lerpf(0.35, 1.0, 1.0 - _tempo_transicao_visual / 0.17) if _quadro_transicao == 2 else 1.0
+		sprite.posar(_quadro_transicao, Color(1.25, 1.05, 1.15, alfa))
+	else:
+		match estado:
+			Estado.AVISO_TELEPORTE:
+				sprite.posar(1, Color(1.25, 0.95, 1.25))
+			Estado.AVISO_DISPARO:
+				var pulso: float = lerpf(1.0, 1.5, 1.0 - temporizador / aviso_antes_onda)
+				sprite.posar(3, Color(pulso, 1.12, 1.2))
+			_:
+				sprite.posar(0)
 	queue_redraw()
 
 
@@ -171,7 +181,13 @@ func _teleportar_para_ponto_alto() -> bool:
 
 	if maior_distancia_chao < 0.0:
 		return false
+	var sprite: VisualInimigo = $Visual
+	sprite.fragmentar(2)
+	_emitir_fragmentos(global_position, false)
+	_quadro_transicao = 2
+	_tempo_transicao_visual = 0.17
 	global_position = melhor
+	_emitir_fragmentos(melhor, true)
 	velocity = Vector2.ZERO
 	ultimo_lado = lado_escolhido
 	return true
@@ -180,6 +196,8 @@ func _teleportar_para_ponto_alto() -> bool:
 func _disparar_onda_wifi() -> void:
 	if not is_instance_valid(jogador) or jogador.vida_atual <= 0:
 		return
+	_quadro_transicao = 4
+	_tempo_transicao_visual = 0.22
 	var direcao_tiro: Vector2 = (_centro_jogador() - global_position).normalized()
 	if direcao_tiro.is_zero_approx():
 		direcao_tiro = Vector2.DOWN
@@ -189,9 +207,40 @@ func _disparar_onda_wifi() -> void:
 	onda.global_position = global_position + direcao_tiro * 23.0
 
 
+func _emitir_fragmentos(centro: Vector2, remontando: bool) -> void:
+	var efeito: FRAGMENTOS = FRAGMENTOS.new()
+	efeito.remontando = remontando
+	efeito.duracao = 0.24 if remontando else 0.30
+	get_parent().add_child.call_deferred(efeito)
+	efeito.set_deferred("global_position", centro)
+
+
 func _draw() -> void:
-	# Contorno de aviso: roxo para teleporte, ciano para disparo.
 	if estado == Estado.AVISO_TELEPORTE:
-		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Color(1.0, 0.40, 0.98, 0.8), 2.5, true)
+		_desenhar_aviso_teleporte()
 	elif estado == Estado.AVISO_DISPARO:
-		draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Color(0.38, 0.95, 1.0, 0.9), 2.5, true)
+		_desenhar_carga()
+
+
+func _desenhar_aviso_teleporte() -> void:
+	var progresso: float = clampf(1.0 - temporizador / aviso_antes_teleporte, 0.0, 1.0)
+	var passo: int = floori(progresso * 19.0)
+	for indice in 15:
+		var lado: float = -1.0 if indice % 2 == 0 else 1.0
+		var x: float = lado * (20.0 + posmod(passo * 3 + indice * 7, 19))
+		var y: float = float(posmod(indice * 13 + passo, 68) - 34)
+		var cor := Color("#ff55bc") if indice % 3 == 0 else Color("#a459ee")
+		cor.a = 0.45 + 0.5 * progresso
+		draw_rect(Rect2(Vector2(x, y), Vector2(2.0 + indice % 4, 1.0 + indice % 3)), cor)
+
+
+func _desenhar_carga() -> void:
+	var progresso: float = clampf(1.0 - temporizador / aviso_antes_onda, 0.0, 1.0)
+	for lado: float in [-1.0, 1.0]:
+		for indice in 5:
+			var fase: float = fposmod(progresso * 2.0 + indice * 0.21, 1.0)
+			var x: float = lado * (26.0 + (1.0 - fase) * 11.0)
+			var y: float = 10.0 + float(indice * 7 % 13 - 6) * (1.0 - fase)
+			var cor := Color("#6ef5ff") if indice % 2 == 0 else Color("#ec70fa")
+			cor.a = (0.42 + 0.55 * progresso) * (0.5 + fase * 0.5)
+			draw_rect(Rect2(Vector2(x, y).round(), Vector2(2.0 + indice % 2, 2.0)), cor)

@@ -1,10 +1,10 @@
 extends InimigoBase
 
-## Torreta fixa: o marcador deve ficar ao lado de uma parede (nao dentro dela).
-## O script identifica a parede mais proxima e posiciona a torre na sua face.
+## Entidade ancorada a uma parede. O marcador precisa ficar fora do solido.
+## A parede mais proxima determina a posicao e a direcao de saida.
 const CENA_PROJETIL: PackedScene = preload("res://cenas/inimigos/projetil_corrompido.tscn")
 
-@export_category("Torreta de Parede")
+@export_category("Ancoragem na parede")
 @export_range(20.0, 120.0, 1.0) var alcance_fixacao: float = 64.0
 @export_range(1.0, 20.0, 1.0) var afastamento_parede: float = 3.0
 ## Zero = alcance ilimitado dentro da sala atual. A linha de tiro continua
@@ -13,6 +13,9 @@ const CENA_PROJETIL: PackedScene = preload("res://cenas/inimigos/projetil_corrom
 
 const MEIA_LARGURA: float = 15.0
 const RAIO_PROJETIL: float = 8.0
+const RECUO_VISUAL_DA_PAREDE: float = 16.0
+var _tempo_disparo_visual: float = 0.0
+var _fase_visual: float = 0.0
 var normal_da_parede: Vector2 = Vector2.ZERO
 
 
@@ -55,6 +58,29 @@ func _fixar_na_parede() -> void:
 
 	normal_da_parede = melhor_hit.get("normal", Vector2.ZERO)
 	global_position = melhor_hit.get("position", global_position) + normal_da_parede * (MEIA_LARGURA + afastamento_parede)
+	var sprite: VisualInimigo = $Visual
+	sprite.position.x = normal_da_parede.x * RECUO_VISUAL_DA_PAREDE
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if encerrado:
+		return
+	_fase_visual += delta
+	_tempo_disparo_visual = maxf(0.0, _tempo_disparo_visual - delta)
+	var sprite: VisualInimigo = $Visual
+	if tempo_flash > 0.0:
+		sprite.posar(4, Color(1.6, 0.86, 1.05))
+	elif _tempo_disparo_visual > 0.11:
+		sprite.posar(3)
+	elif _tempo_disparo_visual > 0.0:
+		sprite.posar(1, Color(1.0 + _tempo_disparo_visual * 2.0, 1.0, 1.0))
+	elif preparando_ataque:
+		var carga: float = clampf(1.0 - tempo_aviso / 0.32, 0.0, 1.0)
+		sprite.posar(1 if carga < 0.35 else 2, Color(1.0 + carga * 0.35, 1.0, 1.0))
+	else:
+		var pulso: float = sin(_fase_visual * 4.0)
+		sprite.posar(0 if pulso > -0.18 else 1, Color(1.05 + pulso * 0.12, 1.0, 1.0))
 
 
 func _pensar(_delta: float) -> void:
@@ -97,6 +123,7 @@ func _alvo_visivel() -> bool:
 func _executar_ataque() -> void:
 	if not _alvo_visivel():
 		return
+	_tempo_disparo_visual = 0.24
 	var tiro: Area2D = CENA_PROJETIL.instantiate() as Area2D
 	get_parent().add_child(tiro)
 	tiro.global_position = _origem_projetil()

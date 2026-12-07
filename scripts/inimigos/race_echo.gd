@@ -10,6 +10,7 @@ enum Estado { PERSEGUINDO, AVISANDO, INVESTINDO, RECUPERANDO }
 @export var duracao_investida: float = 0.34
 @export var tempo_recuperacao: float = 0.26
 @export var intervalo_investidas: float = 0.55
+var _tempo_visual: float = 0.0
 var fonte: InimigoBase
 var dano: int = 1
 var tempo_contato: float = 0.0
@@ -25,7 +26,6 @@ var vida_atual: int:
 func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 1  # Respeita pisos e plataformas, mas nao correntes.
-	$Visual.color = Color(0.25, 0.82, 1.0, 0.82)
 	# Como os demais inimigos, nao empurra o jogador fisicamente.
 	# O dano continua vindo da verificacao de contato abaixo.
 	if is_instance_valid(fonte) and is_instance_valid(fonte.jogador):
@@ -77,7 +77,47 @@ func _physics_process(delta: float) -> void:
 	if tempo_contato <= 0.0 and global_position.distance_to(alvo) < 36.0:
 		jogador.receber_dano(dano, global_position)
 		tempo_contato = 0.7
-	$Visual.modulate = Color(1.0, 0.65, 0.65) if estado == Estado.AVISANDO else Color.WHITE
+	_atualizar_visual(delta, alvo)
+
+
+func _atualizar_visual(delta: float, alvo: Vector2) -> void:
+	var sprite: VisualInimigo = $Visual
+	_tempo_visual += delta
+	var rumo: float = direcao_golpe.x if estado == Estado.INVESTINDO else alvo.x - global_position.x
+	if absf(rumo) > 0.02:
+		sprite.flip_h = rumo < 0.0
+	if _tempo_visual < 0.18:
+		sprite.posar(0, Color(1.1, 1.2, 1.25, lerpf(0.30, 0.86, _tempo_visual / 0.18)))
+	else:
+		match estado:
+			Estado.AVISANDO:
+				sprite.posar(3, Color(1.35, 1.16, 1.35, 0.9))
+			Estado.INVESTINDO:
+				sprite.posar(4, Color(1.25, 1.25, 1.3, 0.91))
+			Estado.RECUPERANDO:
+				sprite.posar(1, Color(0.9, 1.1, 1.22, 0.78))
+			_:
+				var quadro: int = 1 if global_position.distance_to(alvo) < 5.0 else 2
+				sprite.posar(quadro, Color(1.05, 1.12, 1.22, 0.86))
+	queue_redraw()
+
+
+func _draw() -> void:
+	if estado != Estado.PERSEGUINDO and estado != Estado.INVESTINDO:
+		return
+	var sprite: VisualInimigo = $Visual
+	var avanco: float = -1.0 if sprite.flip_h else 1.0
+	for indice in 6:
+		var fase: float = fposmod(_tempo_visual * 7.0 + indice * 0.19, 1.0)
+		var x: float = -avanco * (12.0 + fase * (20.0 if estado == Estado.INVESTINDO else 10.0))
+		var cor := Color("#3de5ed") if indice % 2 == 0 else Color("#f16fac")
+		cor.a = (1.0 - fase) * 0.7
+		draw_rect(Rect2(Vector2(x, indice * 4.0 - 11.0).round(), Vector2(2 + indice % 4, 1)), cor)
+
+
+func fragmentar_visual(destino: Vector2 = Vector2.INF) -> void:
+	var sprite: VisualInimigo = $Visual
+	sprite.fragmentar(5, destino)
 
 
 func receber_dano(quantidade: int) -> void:

@@ -2,6 +2,8 @@ extends InimigoBase
 
 ## Memory Leak: persegue, cresce e armazena crescimento/HP entre visitas.
 ## O novo ataque e um salto curto seguido de duas ondas como as do Woodbreaker.
+const ESCALA_VISUAL_MAXIMA: float = 2.35
+const FATOR_CRESCIMENTO_LATERAL: float = 0.7
 const CENA_ONDA: PackedScene = preload("res://cenas/inimigos/onda_memory_leak.tscn")
 
 enum EstadoAtaque { PERSEGUINDO, SALTANDO, RECUPERANDO }
@@ -58,6 +60,22 @@ func _physics_process(delta: float) -> void:
 		tempo_vivo += delta
 		_atualizar_crescimento()
 	super._physics_process(delta)
+	if encerrado:
+		return
+	var sprite: VisualInimigo = $Visual
+	sprite.flip_h = direcao < 0.0
+	if tempo_flash > 0.0:
+		sprite.posar(0, Color(1.45, 1.5, 1.55))
+		sprite.brilho += 0.8
+	elif preparando_ataque:
+		sprite.posar(4, Color(1.45, 1.1, 0.7))
+	elif estado_ataque == EstadoAtaque.SALTANDO:
+		sprite.posar(3)
+	elif estado_ataque == EstadoAtaque.RECUPERANDO:
+		sprite.posar(4)
+	else:
+		var pulso: float = 1.05 + sin(tempo_vivo * 6.0) * 0.1
+		sprite.posar(0, Color(1.0, pulso, pulso), absf(velocity.x) > 2.0)
 
 
 func _pensar(delta: float) -> void:
@@ -116,6 +134,10 @@ func _fracao_crescimento() -> float:
 	return clampf(tempo_vivo / maxf(0.1, segundos_para_crescer), 0.0, 1.0)
 
 
+func _escala_crescimento(fracao: float) -> float:
+	return lerpf(1.0, maxf(1.0, escala_maxima), fracao)
+
+
 func _lancar_ondas() -> void:
 	var fracao: float = _fracao_crescimento()
 	var altura: float = lerpf(altura_onda_inicial, altura_onda_maxima, fracao)
@@ -126,28 +148,35 @@ func _lancar_ondas() -> void:
 	if forma == null:
 		return
 	var chao: float = global_position.y + forma.size.y * 0.5
+	# Mantem o ponto de partida das ondas independente do ajuste de contato.
+	var meia_largura_ataque: float = tamanho_base.x * _escala_crescimento(fracao) * 0.5
 	for lado in [-1, 1]:
 		var onda: Area2D = CENA_ONDA.instantiate() as Area2D
 		onda.call("configurar", lado, velocidade_onda, dano, Vector2(largura, altura), alcance)
 		get_parent().add_child(onda)
 		onda.global_position = Vector2(
-			global_position.x + float(lado) * (forma.size.x * 0.5 + largura * 0.5 + 3.0),
+			global_position.x + float(lado) * (meia_largura_ataque + largura * 0.5 + 3.0),
 			chao - altura * 0.5
 		)
 
 
 func _atualizar_crescimento() -> void:
 	var fracao: float = _fracao_crescimento()
-	var escala: float = lerpf(1.0, maxf(1.0, escala_maxima), fracao)
-	var tamanho: Vector2 = tamanho_base * escala
+	var escala_vertical: float = _escala_crescimento(fracao)
+	var escala_lateral: float = lerpf(1.0, escala_vertical, FATOR_CRESCIMENTO_LATERAL)
+	var tamanho: Vector2 = tamanho_base * Vector2(escala_lateral, escala_vertical)
 
 	var forma: RectangleShape2D = $CollisionShape2D.shape as RectangleShape2D
 	if forma != null:
 		forma.size = tamanho
-	$Visual.offset_left = -tamanho.x * 0.5
-	$Visual.offset_top = -tamanho.y * 0.5
-	$Visual.offset_right = tamanho.x * 0.5
-	$Visual.offset_bottom = tamanho.y * 0.5
+	var sprite: VisualInimigo = $Visual
+	var escala_visual: float = lerpf(1.0, ESCALA_VISUAL_MAXIMA, fracao)
+	var altura_quadro: float = sprite.get_rect().size.y
+	# Mantem os pes na base da colisao mesmo com escalas diferentes.
+	sprite.scale = Vector2.ONE * escala_visual
+	sprite.offset.y = tamanho.y * 0.5 / escala_visual - altura_quadro * 0.5
+	sprite.brilho = 1.0 + fracao
+	rotulo.position.y = tamanho.y * 0.5 - altura_quadro * escala_visual - rotulo.size.y
 
 	var nova_vida_maxima: int = vida_maxima_base + roundi(fracao * vida_extra_no_maximo)
 	if nova_vida_maxima != vida_maxima:

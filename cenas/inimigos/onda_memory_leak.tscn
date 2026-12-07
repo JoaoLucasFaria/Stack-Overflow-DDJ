@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://c5ieadx536gdq"]
 
-[ext_resource type="Script" path="res://scripts/inimigos/onda_memory_leak.gd" id="1_onda"]
+[ext_resource type="Script" uid="uid://bhtixdc4voyf3" path="res://scripts/inimigos/onda_memory_leak.gd" id="1_onda"]
 
 [node name="OndaMemoryLeak" type="Area2D"]
 script = ExtResource("1_onda")

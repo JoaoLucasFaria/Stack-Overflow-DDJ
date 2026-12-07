@@ -10,6 +10,8 @@ const TIPOS: Array[PackedScene] = [
 	preload("res://cenas/inimigos/inimigo_memory_leak.tscn"),
 	preload("res://cenas/inimigos/inimigo_segmentation_fault.tscn")
 ]
+@export var incluir_segmentation_fault: bool = true
+
 var jogador: Jogador
 var rotulo: Label
 
@@ -44,7 +46,8 @@ func _process(_delta: float) -> void:
 
 
 func _criar_inimigos() -> void:
-	for indice in TIPOS.size():
+	var quantidade: int = TIPOS.size() if incluir_segmentation_fault else TIPOS.size() - 1
+	for indice in quantidade:
 		var inimigo: InimigoBase = TIPOS[indice].instantiate() as InimigoBase
 		inimigo.configurar(jogador)
 		add_child(inimigo)
