@@ -1,11 +1,14 @@
-[gd_scene load_steps=3 format=3 uid="uid://mg52s703j1n1"]
+[gd_scene load_steps=5 format=3 uid="uid://mg52s703j1n1"]
 
 [ext_resource type="Script" uid="uid://cmjhasnwmof6" path="res://scripts/inimigos/deadlock.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://crs05mel2ifcw" path="res://assets/inimigos/deadlock.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://lryhoa4a66iu" path="res://scripts/inimigos/visual_inimigo.gd" id="3_visual"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(34, 34)
 
 [node name="Deadlock" type="CharacterBody2D"]
+texture_filter = 1
 collision_layer = 2
 script = ExtResource("1")
 vida_maxima = 4
@@ -16,19 +19,19 @@ velocidade = 0.0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
 
-[node name="Visual" type="ColorRect" parent="."]
-offset_left = -17.0
-offset_top = -17.0
-offset_right = 17.0
-offset_bottom = 17.0
-mouse_filter = 2
-color = Color(0.99, 0.59, 0.23, 1)
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_sprite")
+hframes = 6
+script = ExtResource("3_visual")
+cor_dados = Color(1, 0.32, 0.52, 1)
+flutua = true
 
 [node name="Nome" type="Label" parent="."]
 offset_left = -95.0
-offset_top = -45.0
+offset_top = -56.0
 offset_right = 95.0
-offset_bottom = -21.0
+offset_bottom = -32.0
 theme_override_font_sizes/font_size = 12
 text = "Deadlock"
 horizontal_alignment = 1

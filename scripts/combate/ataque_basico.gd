@@ -1,6 +1,11 @@
 extends Node2D
 
 ## Independente do sistema futuro de equipamentos. Ataque permanente do jogador.
+const PUNHO_NORMAL: Texture2D = preload("res://assets/combate/punho_digital.png")
+const PUNHO_SYNTAX: Texture2D = preload("res://assets/combate/punho_digital_syntax.png")
+const DURACAO_FLASH: float = 0.12
+# Coordenadas da mao na pose voltada para a direita, relativas ao jogador.
+const MAO_UPPERCUT: Array[Vector2] = [Vector2(35, 5), Vector2(45, -15), Vector2(39, -32), Vector2(41, -29)]
 @export_range(1, 50, 1) var dano: int = 1
 @export var alcance_horizontal: float = 100.0
 @export var altura_ataque: float = 72.0
@@ -20,6 +25,7 @@ var aprimorado_flash: bool = false
 
 func _ready() -> void:
 	jogador = get_parent() as Jogador
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
 func _physics_process(delta: float) -> void:
@@ -43,7 +49,7 @@ func _atacar() -> void:
 
 	var patches: GerenciadorPatches = jogador.patches
 	recarga = cooldown / (patches.multiplicador_ataque() if is_instance_valid(patches) else 1.0)
-	flash_ataque = 0.12
+	flash_ataque = DURACAO_FLASH
 	sentido_flash = float(jogador.direcao_olhar)
 
 	# A cena Syntax Error altera apenas este golpe; nao muda os valores base.
@@ -126,33 +132,55 @@ func _atacar() -> void:
 						patches.registrar_acerto_basico(alvo_unico, dano_sem_critico)
 
 
+func quadro_uppercut() -> int:
+	var decorrido: float = DURACAO_FLASH - flash_ataque
+	if decorrido < 0.020:
+		return 0
+	if decorrido < 0.040:
+		return 1
+	if decorrido < 0.080:
+		return 2
+	return 3
+
+
 func _draw() -> void:
 	if flash_ataque <= 0.0:
 		return
 
-	var cor: Color = Color(1.0, 0.45, 0.18, 0.55) if aprimorado_flash else Color(0.45, 0.92, 1.0, 0.35)
-
+	var textura: Texture2D = PUNHO_SYNTAX if aprimorado_flash else PUNHO_NORMAL
 	if ataque_para_cima:
-		# Desenha o ataque acima do jogador.
-		draw_rect(
-			Rect2(
-				20.0 - altura_ataque * 0.5,
-				4.0 - altura_flash,
-				altura_ataque,
-				altura_flash
-			),
-			cor
-		)
-	else:
-		# Desenha o ataque horizontal original.
-		var inicio_x: float = 40.0 if sentido_flash > 0.0 else -largura_flash
+		_desenhar_punho_uppercut(textura)
+		return
+	var alcance: float = largura_flash
+	if alcance <= 0.0:
+		return
 
-		draw_rect(
-			Rect2(
-				inicio_x,
-				20.0 - altura_ataque * 0.5,
-				largura_flash,
-				altura_ataque
-			),
-			cor
-		)
+	# O mesmo desenho aponta para os tres lados e cresce dentro do alcance do golpe.
+	var progresso: float = 1.0 - flash_ataque / DURACAO_FLASH
+	var impulso: float = ease(clampf(progresso / 0.56, 0.0, 1.0), 0.38)
+	var extensao: float = maxf(1.0, roundf(alcance * lerpf(0.55, 1.0, impulso)))
+	var altura: float = maxf(1.0, roundf(minf(altura_ataque, textura.get_height()) * lerpf(0.72, 1.0, impulso)))
+	var opacidade: float = 1.0 - smoothstep(0.55, 1.0, progresso)
+	var origem_x: float = 40.0 if sentido_flash > 0.0 else 0.0
+	draw_set_transform(Vector2(origem_x, 16), 0.0, Vector2(sentido_flash, 1))
+	draw_texture_rect(textura, Rect2(0.0, -floorf(altura * 0.5), extensao, altura), false, Color(1, 1, 1, opacidade))
+	draw_set_transform(Vector2.ZERO)
+
+
+func _desenhar_punho_uppercut(textura: Texture2D) -> void:
+	var quadro: int = quadro_uppercut()
+	if quadro == 0:
+		return
+	var origem: Vector2 = MAO_UPPERCUT[quadro]
+	origem.x = 20.0 + (origem.x - 20.0) * sentido_flash
+	var alcance_visivel: float = origem.y - (4.0 - altura_flash)
+	var largura_visivel: float = minf(textura.get_height(), altura_ataque - 2.0 * absf(origem.x - 20.0))
+	if alcance_visivel <= 0.0 or largura_visivel <= 0.0:
+		return
+	var progresso: float = 1.0 - flash_ataque / DURACAO_FLASH
+	var extensao: float = roundf(alcance_visivel * (0.65 if quadro == 1 else 1.0))
+	var largura: float = roundf(largura_visivel * (0.80 if quadro == 1 else 1.0))
+	var alfa: float = 1.0 - smoothstep(0.60, 1.0, progresso)
+	draw_set_transform(origem, -PI * 0.5)
+	draw_texture_rect(textura, Rect2(0.0, -floorf(largura * 0.5), extensao, largura), false, Color(1, 1, 1, alfa))
+	draw_set_transform(Vector2.ZERO)

@@ -14,6 +14,9 @@ var _esperando_soltar_f: bool = false
 @onready var _mensagem: Label = $Mensagem
 @onready var _corpo_visual: ColorRect = $Visual
 @onready var _icone: Label = $Icone
+@onready var _recompensa: Sprite2D = $Recompensa
+@onready var _mensagem_topo_original: float = _mensagem.offset_top
+@onready var _mensagem_base_original: float = _mensagem.offset_bottom
 
 func _ready() -> void:
  collision_layer = 0
@@ -81,9 +84,15 @@ func _saiu(corpo: Node2D) -> void:
   _atualizar_visual()
 
 func _atualizar_visual() -> void:
+ _recompensa.texture = IconesUtilitarios.obter(_item) if _aberto and not _coletado else null
+ _recompensa.visible = _recompensa.texture != null
+ var deslocamento: float = -42.0 if _recompensa.visible else 0.0
+ _mensagem.offset_top = _mensagem_topo_original + deslocamento
+ _mensagem.offset_bottom = _mensagem_base_original + deslocamento
  if _corpo_visual != null:
   _corpo_visual.color = Color(0.25, 0.35, 0.39) if _coletado else (Color(0.22, 0.77, 0.59) if _aberto else Color(0.94, 0.70, 0.22))
  if _icone != null:
+  _icone.visible = not _recompensa.visible
   _icone.text = "[VAZIO]" if _coletado else ("[ITEM]" if _aberto else "<DATA>")
  if _mensagem == null:
   return

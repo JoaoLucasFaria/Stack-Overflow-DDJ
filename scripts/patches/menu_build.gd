@@ -8,6 +8,7 @@ const MAX_SLOTS: int = 4
 const MAX_NIVEL: int = 5
 
 var inventario
+var _utilitarios_observados: InventarioUtilitarios
 var processava_inventario: bool = false
 var pausa_antes_do_menu: bool = false
 var permitir_abertura_pausada: bool = false
@@ -99,6 +100,8 @@ func abrir() -> void:
 	if inventario != null:
 		processava_inventario = inventario.is_physics_processing()
 		inventario.set_physics_process(false)
+	_utilitarios_observados = jogador.utilitarios
+	_utilitarios_observados.inventario_alterado.connect(_ao_alterar_utilitarios, CONNECT_DEFERRED)
 	_atualizar_conteudo()
 	visible = true
 	get_tree().paused = true
@@ -115,6 +118,14 @@ func fechar() -> void:
 	if is_instance_valid(inventario):
 		inventario.set_physics_process(processava_inventario)
 	inventario = null
+	if is_instance_valid(_utilitarios_observados):
+		_utilitarios_observados.inventario_alterado.disconnect(_ao_alterar_utilitarios)
+	_utilitarios_observados = null
+
+
+func _ao_alterar_utilitarios() -> void:
+	if visible:
+		_atualizar_conteudo()
 
 
 func _criar_interface() -> void:
@@ -236,7 +247,7 @@ func _secao(pai: VBoxContainer, titulo: String) -> void:
 	pai.add_child(_rotulo(titulo, 17, Color(0.49, 0.87, 0.93)))
 
 
-func _cartao(pai: VBoxContainer, titulo: String, detalhe: String, descricao: String, cor: Color) -> void:
+func _cartao(pai: VBoxContainer, titulo: String, detalhe: String, descricao: String, cor: Color, icone: Texture2D = null) -> void:
 	var cartao: PanelContainer = PanelContainer.new()
 	var estilo: StyleBoxFlat = StyleBoxFlat.new()
 	estilo.bg_color = Color(0.085, 0.145, 0.195, 0.94)
@@ -254,7 +265,20 @@ func _cartao(pai: VBoxContainer, titulo: String, detalhe: String, descricao: Str
 	cartao.add_child(margem)
 	var coluna: VBoxContainer = VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 4)
-	margem.add_child(coluna)
+	if icone != null:
+		var linha := HBoxContainer.new()
+		linha.add_theme_constant_override("separation", 10)
+		margem.add_child(linha)
+		var figura := TextureRect.new()
+		figura.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		figura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		figura.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		figura.texture = icone
+		linha.add_child(figura)
+		coluna.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		linha.add_child(coluna)
+	else:
+		margem.add_child(coluna)
 	coluna.add_child(_rotulo(titulo, 15, cor))
 	if not detalhe.is_empty():
 		coluna.add_child(_rotulo(detalhe, 12, Color(0.56, 0.83, 0.82)))
@@ -264,7 +288,8 @@ func _cartao(pai: VBoxContainer, titulo: String, detalhe: String, descricao: Str
 
 func _limpar(pai: VBoxContainer) -> void:
 	for controle in pai.get_children():
-		controle.free()
+		pai.remove_child(controle)
+		controle.queue_free()
 
 
 func _atualizar_conteudo() -> void:
@@ -298,7 +323,8 @@ func _atualizar_conteudo() -> void:
 				String(InventarioUtilitarios.NOMES[id]),
 				"x%d" % utilitarios.quantidade(id),
 				String(InventarioUtilitarios.DESCRICOES[id]),
-				Color(0.57, 0.88, 0.74)
+				Color(0.57, 0.88, 0.74),
+				IconesUtilitarios.obter(id)
 			)
 
 		if utilitarios.quantidade(InventarioUtilitarios.TELEPORTE) > 0:
@@ -459,7 +485,6 @@ func _confirmar_refactor(novo: StringName) -> void:
 		return
 	utilitarios.consumir(InventarioUtilitarios.REFACTOR)
 	_cancelar_refactor()
-	_atualizar_conteudo()
 
 
 func _estado_patch(id: StringName) -> String:

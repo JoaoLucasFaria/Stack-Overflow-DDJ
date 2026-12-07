@@ -37,7 +37,7 @@ func _process(_delta: float) -> void:
 		proxima = &"dash"
 		direcao = jogador.dash_component.direcao_dash
 	elif ataque.flash_ataque > 0.0:
-		proxima = &"basic_attack"
+		proxima = &"basic_attack_up" if ataque.ataque_para_cima else &"basic_attack"
 		direcao = ataque.sentido_flash
 	elif evento == &"double_jump":
 		proxima = evento
@@ -49,7 +49,11 @@ func _process(_delta: float) -> void:
 		proxima = &"run"
 
 	flip_h = direcao < 0.0
-	if proxima != animation:
+	if proxima == &"basic_attack_up":
+		animation = proxima
+		pause()
+		set_frame_and_progress(ataque.quadro_uppercut(), 0.0)
+	elif proxima != animation:
 		play(proxima)
 
 

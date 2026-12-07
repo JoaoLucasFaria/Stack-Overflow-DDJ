@@ -1,0 +1,37 @@
+[gd_scene load_steps=3 format=3 uid="uid://ov1idjei5kvp"]
+
+[ext_resource type="PackedScene" path="res://cenas/testes/arena_sprites_inimigos.tscn" id="1_arena"]
+
+[sub_resource type="RectangleShape2D" id="teto"]
+size = Vector2(310, 20)
+
+[node name="ArenaDeadlockOutOfBounds" instance=ExtResource("1_arena")]
+testar_deadlock_e_out_of_bounds = true
+
+[node name="ApoioEsquerdo" type="StaticBody2D" parent="." index="2"]
+position = Vector2(370, 337)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ApoioEsquerdo" index="0"]
+shape = SubResource("teto")
+
+[node name="Visual" type="ColorRect" parent="ApoioEsquerdo" index="1"]
+offset_left = -155.0
+offset_top = -10.0
+offset_right = 155.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.27, 0.33, 0.45, 1)
+
+[node name="ApoioDireito" type="StaticBody2D" parent="." index="3"]
+position = Vector2(796, 370)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ApoioDireito" index="0"]
+shape = SubResource("teto")
+
+[node name="Visual" type="ColorRect" parent="ApoioDireito" index="1"]
+offset_left = -155.0
+offset_top = -10.0
+offset_right = 155.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.27, 0.33, 0.45, 1)

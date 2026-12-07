@@ -32,6 +32,14 @@ var teto_y: float = 0.0
 var limites_destino: Vector2 = Vector2.ZERO
 var teto_destino_y: float = 0.0
 var recarga_investida: float = 0.0
+var _passo_visual: float = 0.0
+var _tempo_visual: float = 0.0
+var _fio_visivel: Vector2 = Vector2.ZERO
+var _retracao: float = 0.0
+
+const BRACOS: Texture2D = preload("res://assets/inimigos/bracos_out_of_bounds.png")
+const ENGATE: Texture2D = preload("res://assets/inimigos/engate_out_of_bounds.png")
+const TEMPO_RETRACAO_VISUAL: float = 0.14
 
 
 func _ready() -> void:
@@ -39,6 +47,43 @@ func _ready() -> void:
 	chance_drop_percentual = 0  # Item especifico ainda nao foi definido.
 	super._ready()
 	call_deferred("_buscar_apoio")
+
+
+func _physics_process(delta: float) -> void:
+	var anterior: Vector2 = global_position
+	var tinha_fio: bool = ponto_teia_valido
+	var destino_anterior: Vector2 = ponto_teia
+	super._physics_process(delta)
+	if encerrado:
+		return
+	_tempo_visual += delta
+	_passo_visual += global_position.x - anterior.x if estado == Estado.RASTEJANDO else 0.0
+	if ponto_teia_valido:
+		_fio_visivel = ponto_teia
+		_retracao = 0.0
+	elif tinha_fio:
+		_fio_visivel = destino_anterior
+		_retracao = TEMPO_RETRACAO_VISUAL
+	else:
+		_retracao = maxf(0.0, _retracao - delta)
+	var sprite: VisualInimigo = $Visual
+	if tempo_flash > 0.0:
+		sprite.posar(6 if _esta_apoiado() else 4, Color(1.55, 1.1, 1.32))
+	elif _esta_apoiado():
+		sprite.posar(7 if estado == Estado.AVISANDO else 6)
+	else:
+		match estado:
+			Estado.INVESTINDO, Estado.PUXANDO:
+				sprite.posar(3)
+			Estado.TECENDO:
+				sprite.posar(2 if relogio < aviso_teia * 0.65 else 1)
+			_:
+				sprite.posar(0 if int(_tempo_visual * 6.0) % 3 == 0 else 1)
+	queue_redraw()
+
+
+func _esta_apoiado() -> bool:
+	return is_instance_valid(apoio_atual) and (estado == Estado.RASTEJANDO or estado == Estado.AVISANDO)
 
 
 func _forma_livre(posicao: Vector2) -> bool:
@@ -233,14 +278,73 @@ func interromper_ataques(duracao: float = 1.0) -> bool:
 		return false
 	estado = Estado.VULNERAVEL
 	relogio = maxf(relogio, janela_vulneravel)
+	if ponto_teia_valido:
+		_fio_visivel = ponto_teia
+		_retracao = TEMPO_RETRACAO_VISUAL
 	ponto_teia_valido = false
 	return true
 
 
 func _draw() -> void:
+	if _esta_apoiado():
+		_desenhar_bracos()
 	if estado == Estado.AVISANDO:
-		draw_arc(Vector2.ZERO, 25.0, 0.0, TAU, 24, Color(1, 0.25, 0.34, 0.9), 3.0)
-	elif ponto_teia_valido and (estado == Estado.TECENDO or estado == Estado.PUXANDO):
-		# Fio ate o destino, visivel antes e DURANTE o deslocamento.
-		draw_line(Vector2.ZERO, to_local(ponto_teia), Color(0.67, 0.92, 1.0, 0.92), 2.5)
-		draw_arc(to_local(ponto_teia), 8.0, 0.0, TAU, 14, Color(0.67, 0.92, 1.0, 0.9), 2.0)
+		var carga: float = clampf(1.0 - relogio / maxf(aviso_investida, 0.01), 0.0, 1.0)
+		for indice in 5:
+			var x: float = (indice - 2) * 7.0
+			draw_rect(Rect2(x, 16.0 + indice % 2 * 4.0, 3, 1), Color(1.0, 0.22, 0.45, carga))
+	if ponto_teia_valido or _retracao > 0.0:
+		_desenhar_fio()
+
+
+func _desenhar_bracos() -> void:
+	# A face inferior esta 18 px acima do centro definido pela IA.
+	var superficie: float = to_local(Vector2(global_position.x, teto_y - 18.0)).y
+	var cor: Color = Color(1.55, 1.10, 1.32) if tempo_flash > 0.0 else Color.WHITE
+	for indice in 2:
+		var lado: float = -1.0 if indice == 0 else 1.0
+		var fase: float = fposmod(_passo_visual / 30.0 + indice * 0.5, 1.0)
+		var alcance: float = 8.0 - fase * 30.0
+		var levantar: float = 0.0
+		if fase > 0.55:
+			var retorno: float = (fase - 0.55) / 0.45
+			alcance += 30.0 * retorno
+			levantar = sin(retorno * PI) * 7.0
+
+		var ombro := Vector2(lado * 10.0, -1.0)
+		var garra := Vector2(lado * 19.0 + alcance - 4.0, superficie + 2.0 + levantar).round()
+		# Os pivos seguem a junta e a ponta da garra recortadas da pose original.
+		var pivo_ombro := Vector2(10, 22) if indice == 0 else Vector2(9, 22)
+		var pivo_garra := Vector2(11, 1) if indice == 0 else Vector2(8, 1)
+		var vetor_sprite: Vector2 = pivo_garra - pivo_ombro
+		var vetor_apoio: Vector2 = garra - ombro
+		var angulo: float = vetor_sprite.angle_to(vetor_apoio)
+		var escala: float = vetor_apoio.length() / vetor_sprite.length()
+		draw_set_transform(ombro, angulo, Vector2.ONE * escala)
+		draw_texture_rect_region(
+			BRACOS,
+			Rect2(-pivo_ombro, Vector2(20, 26)),
+			Rect2(indice * 20, 0, 20, 26),
+			cor
+		)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _desenhar_fio() -> void:
+	var alvo: Vector2 = to_local(_fio_visivel)
+	var origem: Vector2 = alvo.normalized() * minf(12.0, alvo.length() * 0.65)
+	var fracao: float = 1.0
+	if estado == Estado.TECENDO and ponto_teia_valido:
+		fracao = clampf(1.0 - relogio / maxf(aviso_teia, 0.01), 0.0, 1.0)
+	elif not ponto_teia_valido:
+		fracao = _retracao / TEMPO_RETRACAO_VISUAL
+	var ponta: Vector2 = origem.lerp(alvo, fracao)
+	if origem.distance_squared_to(ponta) < 1.0:
+		return
+	var folga: float = 0.0 if estado == Estado.PUXANDO else minf(origem.distance_to(ponta) * 0.12, 12.0)
+	var meio: Vector2 = ((origem + ponta) * 0.5 + Vector2(0, folga)).round()
+	var cabo := PackedVector2Array([origem, meio, ponta.round()])
+	draw_polyline(cabo, Color("#28162e"), 4.0)
+	draw_polyline(cabo, Color("#ae456b"), 2.0)
+	draw_line(origem.lerp(meio, 0.32), origem.lerp(meio, 0.55), Color("#83e4ed"), 1.0)
+	draw_texture(ENGATE, ponta.round() - ENGATE.get_size() * 0.5)
