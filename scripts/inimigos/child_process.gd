@@ -5,6 +5,7 @@ const DURACAO_SAIDA_VISUAL: float = 0.20
 const DESLOCAMENTO_SAIDA_VISUAL: float = 15.0
 
 var _idade_visual: float = 0.0
+var _recarga_contato_isca: float = 0.0
 @onready var _offset_visual_y: float = $Visual.offset.y
 
 
@@ -15,6 +16,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_recarga_contato_isca = maxf(0.0, _recarga_contato_isca - delta)
 	super._physics_process(delta)
 	if encerrado:
 		return
@@ -47,8 +49,9 @@ func _pensar(_delta: float) -> void:
 		velocity.x = 0.0
 		return
 	var dist: float = alvo.global_position.x - global_position.x
-	if alvo != jogador and absf(dist) < 20.0 and alvo.has_method("receber_impacto"):
-		alvo.call("receber_impacto")
+	if alvo != jogador and _recarga_contato_isca <= 0.0 and global_position.distance_to(alvo.global_position) < 24.0:
+		if _ferir_alvo(alvo):
+			_recarga_contato_isca = jogador.duracao_iframes
 	direcao = signf(dist) if absf(dist) > 3.0 else direcao
 	velocity.x = direcao * velocidade if _pode_caminhar(direcao) else 0.0
 

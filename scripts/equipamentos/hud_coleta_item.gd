@@ -8,7 +8,12 @@ extends CanvasLayer
 @onready var opcao_e: Label = $Fundo/Painel/OpcaoE
 
 
-func mostrar_item(nome: String, efeito: String, descricao: String, item_q: String, item_e: String, selecionado: int) -> void:
+@onready var icone_item: TextureRect = $Fundo/Painel/IconeItem
+
+
+func mostrar_item(nome: String, efeito: String, descricao: String, item_q: String, item_e: String, selecionado: int, textura: Texture2D) -> void:
+    icone_item.texture = textura
+    icone_item.visible = textura != null
     titulo_item.text = nome.to_upper()
     efeito_item.text = "EFEITO  |  " + efeito
     descricao_item.text = "DESCRICAO  |  " + descricao

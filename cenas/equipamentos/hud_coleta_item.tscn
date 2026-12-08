@@ -86,6 +86,17 @@ offset_bottom = 341.0
 theme_override_font_sizes/font_size = 18
 text = "[E] Vazio"
 
+[node name="IconeItem" type="TextureRect" parent="Fundo/Painel"]
+texture_filter = 1
+offset_left = 598.0
+offset_top = 57.0
+offset_right = 662.0
+offset_bottom = 121.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+visible = false
+
 [node name="Rodape" type="Label" parent="Fundo/Painel"]
 offset_left = 25.0
 offset_top = 369.0

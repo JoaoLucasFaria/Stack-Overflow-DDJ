@@ -36,6 +36,7 @@ var _passo_visual: float = 0.0
 var _tempo_visual: float = 0.0
 var _fio_visivel: Vector2 = Vector2.ZERO
 var _retracao: float = 0.0
+var _isca_investida: Node2D
 
 const BRACOS: Texture2D = preload("res://assets/inimigos/bracos_out_of_bounds.png")
 const ENGATE: Texture2D = preload("res://assets/inimigos/engate_out_of_bounds.png")
@@ -181,8 +182,14 @@ func _visada_livre(alvo: Vector2) -> bool:
 	return true
 
 
-func _pode_investir() -> bool:
-	var alvo: Vector2 = jogador.global_position + Vector2(20.0, 20.0)
+func _pode_mirar_isca(isca: Node2D) -> bool:
+	return _pode_investir(isca)
+
+
+func _pode_investir(destino: Node2D) -> bool:
+	if not is_instance_valid(destino):
+		return false
+	var alvo: Vector2 = ALVOS.centro(destino)
 	return (
 		absf(alvo.x - global_position.x) <= tolerancia_horizontal_investida
 		and global_position.distance_to(alvo) <= alcance_deteccao_investida
@@ -208,18 +215,20 @@ func _pensar(delta: float) -> void:
 				var batida: KinematicCollision2D = move_and_collide(Vector2(dx, 0))
 				if batida != null:
 					sentido_rastejo *= -1.0
-			if recarga_investida <= 0.0 and _pode_investir():
+			if recarga_investida <= 0.0 and _pode_investir(_alvo_da_ia()):
 				estado = Estado.AVISANDO
 				relogio = aviso_investida
 		Estado.AVISANDO:
 			relogio -= delta
 			if relogio <= 0.0:
 				# O jogador pode ter mudado de andar durante o aviso.
-				if not _pode_investir():
+				var destino: Node2D = _alvo_da_ia()
+				if not _pode_investir(destino):
 					estado = Estado.RASTEJANDO
 					recarga_investida = 0.35
 				else:
-					var alvo: Vector2 = jogador.global_position + Vector2(20, 20)
+					_isca_investida = destino if ALVOS.isca_ativa(destino) else null
+					var alvo: Vector2 = ALVOS.centro(destino)
 					direcao_investida = (alvo - global_position).normalized()
 					estado = Estado.INVESTINDO
 					# Mantem a investida tempo bastante para cruzar a distancia
@@ -228,6 +237,9 @@ func _pensar(delta: float) -> void:
 		Estado.INVESTINDO:
 			tempo_investida -= delta
 			var batida: KinematicCollision2D = move_and_collide(direcao_investida * velocidade_investida * delta)
+			if ALVOS.isca_ativa(_isca_investida) and global_position.distance_to(_isca_investida.global_position) <= 26.0:
+				if _ferir_alvo(_isca_investida):
+					_isca_investida = null
 			if tempo_investida <= 0.0 or batida != null:
 				estado = Estado.VULNERAVEL
 				relogio = janela_vulneravel

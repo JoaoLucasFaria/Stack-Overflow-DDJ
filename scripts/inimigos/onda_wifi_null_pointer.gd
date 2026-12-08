@@ -1,5 +1,6 @@
 extends Area2D
 
+const ALVOS = preload("res://scripts/inimigos/alvos_hostis.gd")
 ## Cursor de referencia invalida que atravessa paredes e plataformas.
 const CONTORNO_CURSOR: PackedVector2Array = [
 	Vector2(21, 0), Vector2(-12, -14), Vector2(-7, -3), Vector2(-16, 3),
@@ -21,10 +22,9 @@ func configurar(nova_direcao: Vector2, nova_velocidade: float, novo_dano: int, n
 
 
 func _ready() -> void:
-	# So detecta o jogador. Area2D nao bloqueia contra solidos:
-	# o cursor passa atraves de paredes e plataformas.
+	# O cursor passa atraves de paredes e plataformas.
 	collision_layer = 0
-	collision_mask = 1
+	collision_mask = 1 | ALVOS.CAMADA_ISCA
 	monitoring = true
 	var formato: CircleShape2D = CircleShape2D.new()
 	formato.radius = 23.0
@@ -32,6 +32,7 @@ func _ready() -> void:
 	colisao.shape = formato
 	add_child(colisao)
 	body_entered.connect(_ao_tocar_corpo)
+	area_entered.connect(_ao_tocar_isca)
 	queue_redraw()
 
 
@@ -45,9 +46,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _ao_tocar_corpo(corpo: Node2D) -> void:
-	if corpo is Jogador:
-		(corpo as Jogador).receber_dano(dano, global_position)
+	if corpo is Jogador and not is_queued_for_deletion():
 		queue_free()
+		ALVOS.ferir(corpo, dano, global_position)
+
+
+func _ao_tocar_isca(area: Area2D) -> void:
+	var isca := area.get_parent() as Node2D
+	if not is_queued_for_deletion() and ALVOS.isca_ativa(isca):
+		queue_free()
+		ALVOS.ferir(isca, dano, global_position)
 
 
 func _draw() -> void:

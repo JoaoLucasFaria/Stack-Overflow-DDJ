@@ -15,7 +15,7 @@ const NOMES: Dictionary = {
     &"fork_bomb": "Fork Bomb",
     &"race_condition": "Race Condition",
     &"deadlock": "Deadlock",
-    &"out_of_bounds": "bounds.check() - Violação de Limites"
+    &"out_of_bounds": "Out of Bounds"
 }
 const CORES: Dictionary = {
     &"syntax_error": Color("f27a63"),
@@ -37,7 +37,16 @@ func _ready() -> void:
     add_to_group("drops_provisorios")
     collision_layer = 0
     collision_mask = 1
+    var textura: Texture2D = IconesEquipamentos.obter(item_id)
+    $Visual.visible = textura == null
     $Visual.color = CORES.get(item_id, Color.WHITE)
+    $SpriteItem.texture = textura
+    if textura != null:
+        $SpriteItem.position.y = -3.0
+        var flutuacao: Tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+        flutuacao.tween_property($SpriteItem, "position:y", -6.0, 0.7)
+        flutuacao.tween_property($SpriteItem, "position:y", -3.0, 0.7)
+        $Nome.position.y -= 8.0
     $Nome.text = "[F] " + str(NOMES.get(item_id, str(item_id)))
 
 

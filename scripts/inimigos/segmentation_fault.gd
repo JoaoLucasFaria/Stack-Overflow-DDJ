@@ -89,59 +89,46 @@ func _pensar(_delta: float) -> void:
 		_iniciar_ataque()
 
 
-func _origem_projetil() -> Vector2:
+func _origem_projetil(destino: Vector2) -> Vector2:
 	var saida: Vector2 = normal_da_parede
-	if saida == Vector2.ZERO and is_instance_valid(jogador):
-		saida = (jogador.global_position + Vector2(20.0, 20.0) - global_position).normalized()
+	if saida == Vector2.ZERO:
+		saida = global_position.direction_to(destino)
 	if saida == Vector2.ZERO:
 		saida = Vector2.RIGHT
-	# Inclui o raio do tiro, evitando que ele ja nasca dentro da parede.
 	return global_position + saida * (MEIA_LARGURA + RAIO_PROJETIL + afastamento_parede + 2.0)
 
 
-func _alvo_visivel() -> bool:
-	if not is_instance_valid(jogador) or jogador.vida_atual <= 0:
+func _pode_mirar_isca(isca: Node2D) -> bool:
+	return _tem_linha_de_tiro(isca)
+
+
+func _tem_linha_de_tiro(alvo: Node2D) -> bool:
+	var destino: Vector2 = ALVOS.centro(alvo)
+	if alcance_disparo > 0.0 and global_position.distance_to(destino) > alcance_disparo:
 		return false
-	if alcance_disparo > 0.0 and not _alvo_proximo(alcance_disparo):
-		return false
-	var origem_tiro: Vector2 = _origem_projetil()
-	# O centro do jogador, nao a origem do Node2D no canto superior esquerdo.
-	var destino: Vector2 = jogador.global_position + Vector2(20.0, 20.0)
+	var origem_tiro: Vector2 = _origem_projetil(destino)
 	var vetor: Vector2 = destino - origem_tiro
-	if vetor.length_squared() < 0.01:
+	if vetor.length_squared() < 0.01 or vetor.dot(normal_da_parede) < 0.0:
 		return false
-	# Evita disparar para tras da parede a que esta fixado.
-	if normal_da_parede != Vector2.ZERO and vetor.dot(normal_da_parede) < 0.0:
-		return false
-	var consulta: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(origem_tiro, destino, 1)
-	consulta.exclude = [get_rid()]
-	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(consulta)
-	# Se a primeira coisa atingida for a parede/plataforma, nao desperdice tiro.
-	return hit.is_empty() or hit.get("collider") == jogador
+	return ALVOS.caminho_livre(self, origem_tiro, destino, [get_rid(), jogador.get_rid()])
+
+
+func _alvo_visivel() -> bool:
+	var alvo: Node2D = _alvo_da_ia()
+	return is_instance_valid(alvo) and _tem_linha_de_tiro(alvo)
 
 
 func _executar_ataque() -> void:
-	if not _alvo_visivel():
+	var alvo: Node2D = _alvo_da_ia()
+	if not is_instance_valid(alvo) or not _tem_linha_de_tiro(alvo):
 		return
 	_tempo_disparo_visual = 0.24
+	var destino: Vector2 = ALVOS.centro(alvo)
 	var tiro: Area2D = CENA_PROJETIL.instantiate() as Area2D
 	get_parent().add_child(tiro)
-	tiro.global_position = _origem_projetil()
-	if tiro.has_method("configurar"):
-		var destino: Vector2 = jogador.global_position + Vector2(20.0, 20.0)
-		tiro.call("configurar", (destino - tiro.global_position).normalized(), dano)
-		if alcance_disparo <= 0.0:
-			# O projetil comum durava 3,5s (aprox. 857 px): poderia sumir
-			# antes de cruzar uma sala completa. Ajusta apenas os tiros
-			# das torretas comuns com alcance ilimitado.
-			var velocidade_tiro: float = maxf(1.0, float(tiro.get("velocidade")))
-			var tempo_necessario: float = tiro.global_position.distance_to(destino) / velocidade_tiro + 0.6
-			tiro.set("duracao", maxf(float(tiro.get("duracao")), tempo_necessario))
-
-
-func _alvo_proximo(distancia: float) -> bool:
-	return (
-		is_instance_valid(jogador)
-		and jogador.vida_atual > 0
-		and global_position.distance_to(jogador.global_position + Vector2(20.0, 20.0)) <= distancia
-	)
+	tiro.global_position = _origem_projetil(destino)
+	tiro.call("configurar", tiro.global_position.direction_to(destino), dano)
+	if alcance_disparo <= 0.0:
+		var velocidade_tiro: float = maxf(1.0, float(tiro.get("velocidade")))
+		var tempo_necessario: float = tiro.global_position.distance_to(destino) / velocidade_tiro + 0.6
+		tiro.set("duracao", maxf(float(tiro.get("duracao")), tempo_necessario))

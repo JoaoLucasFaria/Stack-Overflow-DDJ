@@ -5,6 +5,8 @@ var inventario: EquipamentosAtivos
 var titulo: Label
 var slot_um: Label
 var slot_dois: Label
+var icone_q: TextureRect
+var icone_e: TextureRect
 var status: Label
 
 
@@ -25,12 +27,20 @@ func _ready() -> void:
 	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fundo.add_child(coluna)
 	titulo = _criar_label(coluna, 14)
-	slot_um = _criar_label(coluna, 13)
-	slot_dois = _criar_label(coluna, 13)
+	var linha_q := HBoxContainer.new()
+	var linha_e := HBoxContainer.new()
+	coluna.add_child(linha_q)
+	coluna.add_child(linha_e)
+	icone_q = IconesEquipamentos.criar_icone(20.0)
+	icone_e = IconesEquipamentos.criar_icone(20.0)
+	linha_q.add_child(icone_q)
+	linha_e.add_child(icone_e)
+	slot_um = _criar_label(linha_q, 13)
+	slot_dois = _criar_label(linha_e, 13)
 	status = _criar_label(coluna, 12)
 
 
-func _criar_label(pai: VBoxContainer, tamanho: int) -> Label:
+func _criar_label(pai: Container, tamanho: int) -> Label:
 	var l: Label = Label.new()
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.add_theme_font_size_override("font_size", tamanho)
@@ -42,6 +52,10 @@ func _criar_label(pai: VBoxContainer, tamanho: int) -> Label:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(inventario):
 		return
+	icone_q.texture = IconesEquipamentos.obter(inventario.slots[0])
+	icone_e.texture = IconesEquipamentos.obter(inventario.slots[1])
+	icone_q.visible = icone_q.texture != null
+	icone_e.visible = icone_e.texture != null
 	titulo.text = "EQUIPAMENTOS  |  F coletar"
 	slot_um.text = "[Q] %s  %s" % [inventario.nome_slot(0), _recarga(0)]
 	slot_dois.text = "[E] %s  %s" % [inventario.nome_slot(1), _recarga(1)]

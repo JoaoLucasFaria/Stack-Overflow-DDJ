@@ -18,6 +18,7 @@ var _tempo_recuperacao: float = 0.0
 var _inicio_golpe_x: float = 0.0
 var _bote_ativo: bool = false
 var _acertou_neste_bote: bool = false
+var _alvo_bote: Node2D
 
 
 func _physics_process(delta: float) -> void:
@@ -78,6 +79,7 @@ func _executar_ataque() -> void:
 
 	_lado_golpe = -1.0 if direcao < 0.0 else 1.0
 	var alvo: Node2D = _alvo_da_ia()
+	_alvo_bote = alvo
 	if is_instance_valid(alvo):
 		var diferenca_x: float = alvo.global_position.x - global_position.x
 		if absf(diferenca_x) > 0.01:
@@ -103,7 +105,7 @@ func _tentar_acertar_bote(alvo_direto: Node2D = null) -> void:
 	if not _bote_ativo or _acertou_neste_bote:
 		return
 
-	var alvo: Node2D = alvo_direto if is_instance_valid(alvo_direto) else _alvo_da_ia()
+	var alvo: Node2D = alvo_direto if is_instance_valid(alvo_direto) else _alvo_bote
 	if not is_instance_valid(alvo):
 		return
 	if alvo == jogador and jogador.vida_atual <= 0:
@@ -123,11 +125,7 @@ func _tentar_acertar_bote(alvo_direto: Node2D = null) -> void:
 		return
 
 	# Um unico acerto por bote; evita duplicar dano de contato e da investida.
-	_acertou_neste_bote = true
-	if alvo != jogador and alvo.has_method("receber_impacto"):
-		alvo.call("receber_impacto")
-	elif alvo == jogador:
-		jogador.receber_dano(dano, global_position)
+	_acertou_neste_bote = _ferir_alvo(alvo)
 
 
 func _ao_encostar_no_jogador(corpo: Node2D) -> void:

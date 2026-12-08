@@ -86,7 +86,7 @@ func _pensar(delta: float) -> void:
 	if not is_instance_valid(jogador) or jogador.vida_atual <= 0:
 		return
 	if estado == Estado.AGUARDANDO:
-		if global_position.distance_to(_centro_jogador()) > distancia_ativacao:
+		if global_position.distance_to(ALVOS.centro(_alvo_da_ia())) > distancia_ativacao:
 			return
 		temporizador -= delta
 		if temporizador <= 0.0:
@@ -194,11 +194,12 @@ func _teleportar_para_ponto_alto() -> bool:
 
 
 func _disparar_onda_wifi() -> void:
-	if not is_instance_valid(jogador) or jogador.vida_atual <= 0:
+	var alvo: Node2D = _alvo_da_ia()
+	if not is_instance_valid(alvo):
 		return
 	_quadro_transicao = 4
 	_tempo_transicao_visual = 0.22
-	var direcao_tiro: Vector2 = (_centro_jogador() - global_position).normalized()
+	var direcao_tiro: Vector2 = (ALVOS.centro(alvo) - global_position).normalized()
 	if direcao_tiro.is_zero_approx():
 		direcao_tiro = Vector2.DOWN
 	var onda: Area2D = CENA_ONDA.instantiate() as Area2D

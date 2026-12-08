@@ -3,6 +3,7 @@ extends CharacterBody2D
 ## Copia agressiva, com investida propria. HP e dano recebidos sempre
 ## apontam para a instancia principal da Race Condition.
 enum Estado { PERSEGUINDO, AVISANDO, INVESTINDO, RECUPERANDO }
+const ALVOS = preload("res://scripts/inimigos/alvos_hostis.gd")
 @export var velocidade_perseguicao: float = 245.0
 @export var velocidade_investida: float = 600.0
 @export var alcance_disparo: float = 230.0
@@ -14,6 +15,10 @@ var _tempo_visual: float = 0.0
 var fonte: InimigoBase
 var dano: int = 1
 var tempo_contato: float = 0.0
+var _tempo_contato_isca: float = 0.0
+var _isca_atual: Node2D
+var _isca_golpe: Node2D
+var _atingiu_isca_no_golpe: bool = false
 var recarga: float = 0.25
 var estado: Estado = Estado.PERSEGUINDO
 var relogio: float = 0.0
@@ -41,11 +46,15 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(jogador) or jogador.vida_atual <= 0:
 		return
 	tempo_contato = maxf(0.0, tempo_contato - delta)
+	_tempo_contato_isca = maxf(0.0, _tempo_contato_isca - delta)
 	recarga = maxf(0.0, recarga - delta)
-	var alvo: Vector2 = jogador.global_position + Vector2(20.0, 20.0)
+	var destino: Node2D = ALVOS.escolher(self, jogador, _isca_atual)
+	_isca_atual = destino if ALVOS.isca_ativa(destino) else null
+	var alvo: Vector2 = ALVOS.centro(destino)
+	var investindo: bool = estado == Estado.INVESTINDO
 	match estado:
 		Estado.PERSEGUINDO:
-			# Busca o jogador, nao um ponto fixo acima/depois dele.
+			# Busca o alvo atual, respeitando plataformas.
 			# Mover com colisao impede que a copia passe por plataformas.
 			var vetor: Vector2 = alvo - global_position
 			if vetor.length() > 4.0:
@@ -59,6 +68,8 @@ func _physics_process(delta: float) -> void:
 				# Travar a direcao somente quando o golpe comeca, nao antes.
 				var rumo: Vector2 = alvo - global_position
 				direcao_golpe = rumo.normalized() if rumo.length_squared() > 1.0 else Vector2.DOWN
+				_isca_golpe = _isca_atual
+				_atingiu_isca_no_golpe = false
 				estado = Estado.INVESTINDO
 				relogio = duracao_investida
 		Estado.INVESTINDO:
@@ -74,9 +85,16 @@ func _physics_process(delta: float) -> void:
 				estado = Estado.PERSEGUINDO
 	# Dano por contato no corpo (nenhum projetil adicional).
 	# A mesma regra e usada no resto da arena.
-	if tempo_contato <= 0.0 and global_position.distance_to(alvo) < 36.0:
+	if tempo_contato <= 0.0 and global_position.distance_to(ALVOS.centro(jogador)) < 36.0:
 		jogador.receber_dano(dano, global_position)
 		tempo_contato = 0.7
+	investindo = investindo or estado == Estado.INVESTINDO
+	var atingivel: Node2D = _isca_golpe if investindo else _isca_atual
+	if _tempo_contato_isca <= 0.0 and (not investindo or not _atingiu_isca_no_golpe) and ALVOS.isca_ativa(atingivel):
+		if global_position.distance_to(atingivel.global_position) < 36.0 and ALVOS.caminho_livre(self, global_position, atingivel.global_position, [get_rid(), jogador.get_rid()]):
+			ALVOS.ferir(atingivel, dano, global_position)
+			_tempo_contato_isca = 0.7
+			_atingiu_isca_no_golpe = investindo
 	_atualizar_visual(delta, alvo)
 
 
@@ -126,4 +144,4 @@ func receber_dano(quantidade: int) -> void:
 
 
 func alvo_compartilhado() -> Object:
-	return fonte
+	return fonte if is_instance_valid(fonte) else null

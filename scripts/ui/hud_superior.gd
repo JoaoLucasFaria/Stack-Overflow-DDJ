@@ -18,6 +18,8 @@ var texto_vida: Label
 var texto_stack: Label
 var nome_q: Label
 var nome_e: Label
+var icone_q: TextureRect
+var icone_e: TextureRect
 var recarga_q: Label
 var recarga_e: Label
 var texto_flask: Label
@@ -73,6 +75,13 @@ func _ready() -> void:
 	nome_e = _criar_rotulo("", Vector2(448, 38), Vector2(161, 20), 11, TEXTO)
 	recarga_q = _criar_rotulo("", Vector2(289, 17), Vector2(132, 20), 12, Color(0.62, 0.94, 0.75))
 	recarga_e = _criar_rotulo("", Vector2(477, 17), Vector2(132, 20), 12, Color(0.62, 0.94, 0.75))
+
+	icone_q = IconesEquipamentos.criar_icone(24.0)
+	icone_e = IconesEquipamentos.criar_icone(24.0)
+	icone_q.position = Vector2(397, 12)
+	icone_e.position = Vector2(585, 12)
+	add_child(icone_q)
+	add_child(icone_e)
 
 	_criar_quadro(Vector2(626, 9), Vector2(110, 54))
 	_criar_rotulo("[C] restore()", Vector2(632, 12), Vector2(98, 18), 13, TEXTO, HORIZONTAL_ALIGNMENT_CENTER)
@@ -132,6 +141,8 @@ func atualizar() -> void:
 		barra_stack.add_theme_stylebox_override("fill", estilo_stack_alerta if alerta else estilo_stack_normal)
 
 	if is_instance_valid(inventario):
+		icone_q.texture = IconesEquipamentos.obter(inventario.slots[0])
+		icone_e.texture = IconesEquipamentos.obter(inventario.slots[1])
 		nome_q.text = inventario.nome_slot(0)
 		nome_e.text = inventario.nome_slot(1)
 		_atualizar_recarga(recarga_q, 0, alerta)

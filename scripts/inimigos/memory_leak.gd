@@ -115,6 +115,11 @@ func _executar_ataque() -> void:
 	# Super executa esta funcao ao final do aviso amarelo do ataque.
 	if encerrado or not is_on_floor():
 		return
+	var alvo: Node2D = _alvo_da_ia()
+	if is_instance_valid(alvo):
+		var lado: float = alvo.global_position.x - global_position.x
+		if not is_zero_approx(lado):
+			direcao = signf(lado)
 	estado_ataque = EstadoAtaque.SALTANDO
 	tempo_no_salto = 0.0
 	velocity.x = 0.0
@@ -150,9 +155,11 @@ func _lancar_ondas() -> void:
 	var chao: float = global_position.y + forma.size.y * 0.5
 	# Mantem o ponto de partida das ondas independente do ajuste de contato.
 	var meia_largura_ataque: float = tamanho_base.x * _escala_crescimento(fracao) * 0.5
+	var iscas_atingidas: Dictionary = {}
 	for lado in [-1, 1]:
 		var onda: Area2D = CENA_ONDA.instantiate() as Area2D
 		onda.call("configurar", lado, velocidade_onda, dano, Vector2(largura, altura), alcance)
+		onda.set("iscas_atingidas", iscas_atingidas)
 		get_parent().add_child(onda)
 		onda.global_position = Vector2(
 			global_position.x + float(lado) * (meia_largura_ataque + largura * 0.5 + 3.0),

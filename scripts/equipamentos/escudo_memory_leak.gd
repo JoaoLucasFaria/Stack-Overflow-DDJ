@@ -11,6 +11,13 @@ extends Node2D
 
 var jogador: Jogador
 var inventario: EquipamentosAtivos
+var _tempo_visual: float = 0.0
+var _quebra: float = -1.0
+
+const DURACAO_QUEBRA: float = 0.24
+const CENTRO: Vector2 = Vector2(0, -15)
+
+@onready var _visual: Sprite2D = $Visual
 
 
 func ativar(alvo: Jogador, controle: EquipamentosAtivos) -> bool:
@@ -21,7 +28,6 @@ func ativar(alvo: Jogador, controle: EquipamentosAtivos) -> bool:
     inventario = controle
     controle.escudo_ativo = self
     position = Vector2(20, 20)
-    queue_redraw()
     return true
 
 
@@ -32,10 +38,45 @@ func absorver_dano(origem_dano: Vector2 = Vector2.ZERO) -> bool:
     # acontece se quem causou o golpe for um inimigo movel ao alcance.
     _repelir_agressor_proximo(origem_dano)
     inventario.escudo_ativo = null
+    # A protecao termina agora. O no restante apenas desenha a dissipacao.
+    _quebra = 0.0
+    var impacto: Transform2D = global_transform
+    top_level = true
+    global_transform = impacto
+    queue_redraw()
     inventario.equipamentos_alterados.emit()
     inventario.aviso.emit("Escudo Memory Leak absorveu um golpe!")
-    queue_free()
     return true
+
+
+func _process(delta: float) -> void:
+    _tempo_visual += delta
+    if _quebra >= 0.0:
+        _quebra += delta
+        if _quebra >= DURACAO_QUEBRA:
+            queue_free()
+            return
+        var flash: float = clampf(1.0 - _quebra / 0.075, 0.0, 1.0)
+        _visual.self_modulate = Color(1.0 + flash, 1.0 + flash, 1.0 + flash, flash)
+    else:
+        _visual.self_modulate.a = 0.88 + 0.10 * sin(_tempo_visual * TAU * 1.25)
+    queue_redraw()
+
+
+func _draw() -> void:
+    if _quebra < 0.0:
+        for i in 8:
+            var fase: float = fposmod(_tempo_visual * 1.8 + i * 0.31, 1.0)
+            var ponto: Vector2 = CENTRO + Vector2.from_angle(i * TAU / 8.0 + 0.28) * (45.0 + fase * 4.0)
+            draw_rect(Rect2(ponto.round(), Vector2(2, 2)), Color(0.32, 1.0, 0.83, sin(fase * PI) * 0.68))
+        return
+    var progresso: float = _quebra / DURACAO_QUEBRA
+    for i in 28:
+        var direcao: Vector2 = Vector2.from_angle(i * TAU / 28.0)
+        var distancia: float = 23.0 + (i % 4) * 7.0 + progresso * (10.0 + (i % 3) * 6.0)
+        var ponto: Vector2 = CENTRO + direcao * distancia
+        var opacidade: float = pow(1.0 - progresso, 1.6)
+        draw_rect(Rect2(ponto.round(), Vector2(2 + i % 3, 2)), Color(0.22, 1.0, 0.81, opacidade))
 
 
 func _repelir_agressor_proximo(origem_dano: Vector2) -> void:
@@ -59,8 +100,3 @@ func _repelir_agressor_proximo(origem_dano: Vector2) -> void:
         agressor = inimigo
     if is_instance_valid(agressor):
         agressor.aplicar_empurrao(centro_jogador, forca_empurrao, duracao_empurrao)
-
-
-func _draw() -> void:
-    draw_arc(Vector2(0, -15), 46.0, 0.0, TAU, 48, Color(0.39, 1.0, 0.63, 0.9), 5.0)
-    draw_circle(Vector2(0, -15), 43.5, Color(0.32, 0.85, 0.52, 0.12))

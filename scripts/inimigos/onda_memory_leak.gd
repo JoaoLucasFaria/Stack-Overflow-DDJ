@@ -5,6 +5,9 @@ extends Area2D
 const CAMADA_CENARIO_E_JOGADOR: int = 1
 const FOLGA_PISO: float = 1.0
 const DURACAO_DISSIPACAO: float = 0.16
+const ALVOS = preload("res://scripts/inimigos/alvos_hostis.gd")
+
+var iscas_atingidas: Dictionary = {}
 
 var _forma_obstaculos := RectangleShape2D.new()
 var _forma_percurso := RectangleShape2D.new()
@@ -51,13 +54,15 @@ func _physics_process(delta: float) -> void:
 	var espaco: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
 	var fracao_livre: float = _fracao_livre(espaco, movimento)
 	var avanco: Vector2 = movimento * fracao_livre
-	var alvo: Jogador = _jogador_no_percurso(espaco, avanco) if fracao_livre > 0.0 else null
+	var alvo: Node2D = _alvo_no_percurso(espaco, avanco) if fracao_livre > 0.0 else null
 
 	global_position += avanco
 	distancia_percorrida += absf(avanco.x)
 	queue_redraw()
 	if is_instance_valid(alvo):
-		alvo.receber_dano(dano, global_position)
+		if ALVOS.isca_ativa(alvo):
+			iscas_atingidas[alvo.get_instance_id()] = true
+		ALVOS.ferir(alvo, dano, global_position)
 		queue_free()
 	elif fracao_livre < 1.0:
 		_tempo_dissipacao = DURACAO_DISSIPACAO
@@ -84,17 +89,27 @@ func _fracao_livre(espaco: PhysicsDirectSpaceState2D, movimento: Vector2) -> flo
 	return espaco.cast_motion(consulta)[0]
 
 
-func _jogador_no_percurso(espaco: PhysicsDirectSpaceState2D, avanco: Vector2) -> Jogador:
+func _alvo_no_percurso(espaco: PhysicsDirectSpaceState2D, avanco: Vector2) -> Node2D:
 	# A uniao do retangulo ao longo de um movimento horizontal e outro retangulo.
 	_forma_percurso.size = tamanho + Vector2(absf(avanco.x), 0.0)
 	var consulta := PhysicsShapeQueryParameters2D.new()
 	consulta.shape = _forma_percurso
 	consulta.transform = Transform2D(0.0, global_position + avanco * 0.5)
-	consulta.collision_mask = CAMADA_CENARIO_E_JOGADOR
+	consulta.collision_mask = CAMADA_CENARIO_E_JOGADOR | ALVOS.CAMADA_ISCA
+	consulta.collide_with_areas = true
+	var alvo: Node2D
+	var menor_distancia: float = INF
 	for contato in espaco.intersect_shape(consulta):
-		if contato.collider is Jogador:
-			return contato.collider
-	return null
+		var candidato := contato.collider as Node2D
+		if candidato is Area2D:
+			candidato = candidato.get_parent() as Node2D
+		if not candidato is Jogador and (not ALVOS.isca_ativa(candidato) or iscas_atingidas.has(candidato.get_instance_id())):
+			continue
+		var distancia: float = global_position.distance_squared_to(ALVOS.centro(candidato))
+		if distancia < menor_distancia:
+			menor_distancia = distancia
+			alvo = candidato
+	return alvo
 
 
 func _draw() -> void:

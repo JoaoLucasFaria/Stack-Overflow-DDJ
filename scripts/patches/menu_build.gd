@@ -357,7 +357,7 @@ func _atualizar_conteudo() -> void:
 		var efeito: String = String(efeitos.get(id, "Sem descricao registrada."))
 		var recarga: float = float(inventario.recargas.get(id, 0.0))
 		var situacao: String = "PRONTO" if recarga <= 0.0 else "Recarga restante: %.1f s" % recarga
-		_cartao(coluna_equipamentos, "[%s] %s" % [tecla, titulo], situacao, efeito, Color(0.91, 0.81, 0.49))
+		_cartao(coluna_equipamentos, "[%s] %s" % [tecla, titulo], situacao, efeito, Color(0.91, 0.81, 0.49), IconesEquipamentos.obter(id))
 
 	_secao(coluna_equipamentos, "HABILIDADES // PROGRESSAO")
 	var dash: bool = is_instance_valid(jogador.dash_component) and jogador.dash_component.dash_desbloqueado
