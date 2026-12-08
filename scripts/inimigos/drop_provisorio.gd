@@ -7,16 +7,6 @@ signal coletado(item_id: StringName)
 const DISTANCIA_BUSCA_PISO: float = 648.0
 
 var item_id: StringName = &"syntax_error"
-const NOMES: Dictionary = {
-    &"syntax_error": "Syntax Error",
-    &"null_pointer": "Null Pointer",
-    &"memory_leak": "Memory Leak",
-    &"segmentation_fault": "Segmentation Fault",
-    &"fork_bomb": "Fork Bomb",
-    &"race_condition": "Race Condition",
-    &"deadlock": "Deadlock",
-    &"out_of_bounds": "Out of Bounds"
-}
 const CORES: Dictionary = {
     &"syntax_error": Color("f27a63"),
     &"null_pointer": Color("b887ee"),
@@ -47,7 +37,8 @@ func _ready() -> void:
         flutuacao.tween_property($SpriteItem, "position:y", -6.0, 0.7)
         flutuacao.tween_property($SpriteItem, "position:y", -3.0, 0.7)
         $Nome.position.y -= 8.0
-    $Nome.text = "[F] " + str(NOMES.get(item_id, str(item_id)))
+    $Nome.hide()
+    $Nome.text = "[F] " + str(EquipamentosAtivos.NOMES.get(item_id, str(item_id)))
 
 
 func posicionar_apos_derrota(origem: Vector2, altura_original: float) -> void:

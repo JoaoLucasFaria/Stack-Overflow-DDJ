@@ -18,7 +18,6 @@ func _physics_process(delta: float) -> void:
 	if encerrado:
 		return
 	var sprite: VisualInimigo = $Visual
-	rotulo.visible = estado != Estado.DIVIDIDOS
 	sprite.flip_h = direcao < 0.0
 	if tempo_flash > 0.0:
 		sprite.posar(3, Color(1.55, 1.15, 1.4))

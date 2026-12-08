@@ -25,6 +25,7 @@ shape = SubResource("FormaCorpo")
 script = ExtResource("2_visual")
 
 [node name="Rotulo" type="Label" parent="."]
+visible = false
 offset_left = -113.0
 offset_top = -146.0
 offset_right = 113.0

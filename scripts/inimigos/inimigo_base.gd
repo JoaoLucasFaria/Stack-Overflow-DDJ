@@ -57,6 +57,7 @@ func _ready() -> void:
 	if not is_instance_valid(jogador):
 		jogador = get_tree().get_first_node_in_group("jogador") as Jogador
 	rotulo.text = nome_visivel
+	rotulo.hide()
 # 	Impede que inimigo e jogador se empurrem fisicamente
 	if is_instance_valid(jogador):
 		add_collision_exception_with(jogador)

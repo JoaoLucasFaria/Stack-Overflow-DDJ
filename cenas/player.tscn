@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://0a5evneeqmok"]
+[gd_scene load_steps=9 format=3 uid="uid://0a5evneeqmok"]
 
 [ext_resource type="Script" uid="uid://bhw4bjid70u85" path="res://scripts/player.gd" id="1_8or6t"]
 [ext_resource type="Script" uid="uid://utw0bnafvuv1" path="res://scripts/dash_component.gd" id="2_dash"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://b7ioo83a1vhlj" path="res://cenas/equipamentos/equipamentos_ativos.tscn" id="4_itens"]
 [ext_resource type="SpriteFrames" uid="uid://t8j8ha0ow8dt" path="res://assets/jogador/broken_code.tres" id="5_frames"]
 [ext_resource type="Script" uid="uid://s2sqvxuo7b5q" path="res://scripts/player_visual.gd" id="6_visual"]
+[ext_resource type="PackedScene" path="res://cenas/efeitos/efeito_cura.tscn" id="7_cura"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8ki28"]
 size = Vector2(42, 72)
@@ -24,6 +25,8 @@ position = Vector2(20, 19)
 sprite_frames = ExtResource("5_frames")
 animation = &"idle"
 script = ExtResource("6_visual")
+
+[node name="EfeitoCura" parent="." instance=ExtResource("7_cura")]
 
 [node name="DashComponent" type="Node" parent="."]
 script = ExtResource("2_dash")

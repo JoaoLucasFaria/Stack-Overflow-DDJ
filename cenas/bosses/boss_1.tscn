@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://chv545rf1mgqx" path="res://scripts/bosses/boss_1.gd" id="1_boss"]
 [ext_resource type="Script" uid="uid://xrs84n6bx317" path="res://scripts/bosses/nucleo_boss_1.gd" id="2_nucleo"]
-[ext_resource type="Script" path="res://scripts/bosses/visual_boss_1.gd" id="3_visual"]
+[ext_resource type="Script" uid="uid://bdl8m0goweqx1" path="res://scripts/bosses/visual_boss_1.gd" id="3_visual"]
 [ext_resource type="Script" path="res://scripts/bosses/nucleo_visual_boss_1.gd" id="4_visual_nucleo"]
 
 [sub_resource type="RectangleShape2D" id="forma_corpo"]
@@ -24,6 +24,7 @@ shape = SubResource("forma_corpo")
 script = ExtResource("3_visual")
 
 [node name="Rotulo" type="Label" parent="."]
+visible = false
 offset_left = -167.0
 offset_top = -116.0
 offset_right = 90.0

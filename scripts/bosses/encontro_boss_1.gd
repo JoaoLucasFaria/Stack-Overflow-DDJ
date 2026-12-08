@@ -145,15 +145,18 @@ func _process(delta: float) -> void:
 	if encerrado or not is_instance_valid(boss):
 		status.text = "GUARDIAO 1 DERROTADO — PULO DUPLO LIBERADO"
 	elif queda_forcada:
-		status.text = "IMPACTO NO NUCLEO! RETORNE A BASE"
+		status.text = "%s | IMPACTO NO NUCLEO! RETORNE A BASE" % boss.nome_exibicao
 	elif boss.estado == GuardiaoBoss1.Estado.EXPOSTO:
-		status.text = "ESCUDO ABERTO | %.1f s | ATAQUE O CORPO!" % maxf(0.0, boss.temporizador)
+		status.text = "%s | ESCUDO ABERTO | %.1f s | ATAQUE O CORPO!" % [boss.nome_exibicao, maxf(0.0, boss.temporizador)]
 	else:
-		status.text = "GUARDIAO 1 | FASE %d | NUCLEO %d/%d (W + J)" % [
+		status.text = "%s | FASE %d | NUCLEO %d/%d (W + J)" % [
+			boss.nome_exibicao,
 			boss.fase_atual,
 			boss.golpes_nucleo_para_abrir - boss.golpes_nucleo_restantes,
 			boss.golpes_nucleo_para_abrir
 		]
+		if not boss.mensagem.is_empty():
+			status.text += " | " + boss.mensagem
 
 
 func _physics_process(delta: float) -> void:

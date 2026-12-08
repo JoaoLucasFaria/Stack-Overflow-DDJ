@@ -25,6 +25,7 @@ shape = SubResource("Shape2D_wood")
 script = ExtResource("2_visual")
 
 [node name="Rotulo" type="Label" parent="."]
+visible = false
 offset_left = -120.0
 offset_top = -194.0
 offset_right = 120.0

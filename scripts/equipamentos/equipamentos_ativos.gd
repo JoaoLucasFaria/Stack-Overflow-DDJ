@@ -63,6 +63,7 @@ var hud_coleta: CanvasLayer
 var coleta_aberta: bool = false
 ## Evita abrir outra coleta no mesmo pressionamento de F usado para confirmar.
 var aguardar_soltar_f: bool = false
+var _drop_indicado: Area2D
 var drop_pendente: Area2D
 var item_pendente: StringName = &""
 
@@ -83,8 +84,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if aguardar_soltar_f and not Input.is_action_pressed("coletar_item"):
         aguardar_soltar_f = false
-    if coleta_aberta or not is_instance_valid(jogador) or jogador.vida_atual <= 0:
+    if coleta_aberta or not is_instance_valid(jogador) or jogador.vida_atual <= 0 or get_node("/root/Documentation").bloqueando():
+        _indicar_drop(null)
         return
+    _indicar_drop(null if get_tree().paused else _drop_mais_proximo())
     for tipo in recargas.keys():
         recargas[tipo] = maxf(0.0, float(recargas[tipo]) - delta)
     if jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
@@ -139,7 +142,7 @@ func equipar(item_id: StringName) -> String:
 
 
 func usar_slot(indice: int) -> void:
-    if indice < 0 or indice >= slots.size() or coleta_aberta:
+    if indice < 0 or indice >= slots.size() or coleta_aberta or get_node("/root/Documentation").bloqueando():
         return
     if not is_instance_valid(jogador) or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
         return
@@ -203,8 +206,14 @@ func limpar_efeitos_de_sala() -> void:
 
 
 func tentar_coletar_mais_proximo() -> void:
-    if coleta_aberta:
+    if coleta_aberta or get_node("/root/Documentation").bloqueando():
         return
+    var escolhido: Area2D = _drop_mais_proximo()
+    if escolhido != null:
+        iniciar_coleta(escolhido)
+
+
+func _drop_mais_proximo() -> Area2D:
     var centro: Vector2 = jogador.global_position + Vector2(20.0, 20.0)
     var escolhido: Area2D
     var distancia: float = 62.0
@@ -216,12 +225,21 @@ func tentar_coletar_mais_proximo() -> void:
         if nova_distancia < distancia:
             escolhido = drop
             distancia = nova_distancia
-    if escolhido != null:
-        iniciar_coleta(escolhido)
+    return escolhido
+
+
+func _indicar_drop(drop: Area2D) -> void:
+    if is_instance_valid(_drop_indicado) and _drop_indicado == drop:
+        return
+    if is_instance_valid(_drop_indicado):
+        _drop_indicado.get_node("Nome").hide()
+    _drop_indicado = drop
+    if is_instance_valid(drop):
+        drop.get_node("Nome").show()
 
 
 func iniciar_coleta(drop: Area2D) -> void:
-    if coleta_aberta or not is_instance_valid(drop):
+    if coleta_aberta or not is_instance_valid(drop) or get_node("/root/Documentation").bloqueando():
         return
     var tipo: StringName = StringName(drop.get("item_id"))
     if not CENAS.has(tipo):
@@ -230,6 +248,7 @@ func iniciar_coleta(drop: Area2D) -> void:
     item_pendente = tipo
     var primeiro_vazio: int = slots.find(&"")
     slot_para_substituir = primeiro_vazio if primeiro_vazio >= 0 else 0
+    _indicar_drop(null)
     coleta_aberta = true
     _atualizar_painel_coleta()
     hud_coleta.show()

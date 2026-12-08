@@ -56,9 +56,9 @@ func _process(_delta: float) -> void:
 	icone_e.texture = IconesEquipamentos.obter(inventario.slots[1])
 	icone_q.visible = icone_q.texture != null
 	icone_e.visible = icone_e.texture != null
-	titulo.text = "EQUIPAMENTOS  |  F coletar"
-	slot_um.text = "[Q] %s  %s" % [inventario.nome_slot(0), _recarga(0)]
-	slot_dois.text = "[E] %s  %s" % [inventario.nome_slot(1), _recarga(1)]
+	titulo.text = "EQUIPAMENTOS"
+	slot_um.text = "[Q] " + _recarga(0)
+	slot_dois.text = "[E] " + _recarga(1)
 	var escudo: String = "ESCUDO " if is_instance_valid(inventario.escudo_ativo) else ""
 	var bonus: String = "GOLPE+ " if is_instance_valid(inventario.golpe_preparado) else ""
 	var alerta: String = "OVERFLOW! TRAVADO" if inventario.jogador.esta_travado_por_overflow() else ("OVERFLOW MAX! Q/E BLOQUEADOS" if inventario.jogador.overflow_atual >= inventario.jogador.overflow_maximo else "")
@@ -66,5 +66,7 @@ func _process(_delta: float) -> void:
 
 
 func _recarga(indice: int) -> String:
+	if inventario.slots[indice] == &"":
+		return "vazio"
 	var tempo: float = inventario.recarga_slot(indice)
 	return "(%.1fs)" % tempo if tempo > 0.0 else "(pronto)"

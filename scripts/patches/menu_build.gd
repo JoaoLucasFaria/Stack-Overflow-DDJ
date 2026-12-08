@@ -31,6 +31,8 @@ func _ready() -> void:
 
 
 func _input(evento: InputEvent) -> void:
+	if get_node("/root/Documentation").bloqueando():
+		return
 	if not (evento is InputEventKey):
 		return
 
@@ -172,6 +174,10 @@ func _criar_interface() -> void:
 	var titulo: Label = _rotulo("BUILD // PROCESSO ATUAL", 23, Color(0.58, 0.95, 0.94))
 	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(titulo)
+	var documentacao := Button.new()
+	documentacao.text = "Documentation"
+	documentacao.pressed.connect(func(): get_node("/root/Documentation").abrir(self))
+	topo.add_child(documentacao)
 	var fechar_botao: Button = Button.new()
 	fechar_botao.text = "Fechar  [ESC]"
 	fechar_botao.pressed.connect(fechar)

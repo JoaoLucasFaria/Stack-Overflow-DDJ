@@ -92,7 +92,7 @@ func _atualizar_visual() -> void:
  if _corpo_visual != null:
   _corpo_visual.color = Color(0.25, 0.35, 0.39) if _coletado else (Color(0.22, 0.77, 0.59) if _aberto else Color(0.94, 0.70, 0.22))
  if _icone != null:
-  _icone.visible = not _recompensa.visible
+  _icone.visible = is_instance_valid(_jogador) and not _coletado and not _recompensa.visible
   _icone.text = "[VAZIO]" if _coletado else ("[ITEM]" if _aberto else "<DATA>")
  if _mensagem == null:
   return

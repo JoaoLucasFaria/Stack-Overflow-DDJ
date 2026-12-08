@@ -175,7 +175,7 @@ func _criar_hud() -> void:
 	add_child(hud)
 	var titulo: Label = Label.new()
 	titulo.position = Vector2(20, 10)
-	titulo.text = "BOSS 1 | Torreta na parede: 3 acertos no nucleo + escale e ataque o corpo!"
+	titulo.text = "%s | Escale, desative o núcleo e ataque o corpo." % boss.nome_exibicao
 	titulo.add_theme_font_size_override("font_size", 17)
 	hud.add_child(titulo)
 
@@ -212,9 +212,11 @@ func _process(delta: float) -> void:
 		return
 
 	if is_instance_valid(boss):
-		var status: String = "ESCUDO ABERTO: suba e ataque o corpo na parede!" if boss.estado == GuardiaoBoss1.Estado.EXPOSTO else "NUCLEO: %d/%d acertos | escale pelo meio!" % [boss.golpes_nucleo_para_abrir - boss.golpes_nucleo_restantes, boss.golpes_nucleo_para_abrir]
+		var status: String = "ESCUDO ABERTO: %.1f s para atacar o corpo!" % maxf(0.0, boss.temporizador) if boss.estado == GuardiaoBoss1.Estado.EXPOSTO else "NUCLEO: %d/%d acertos | escale pelo meio!" % [boss.golpes_nucleo_para_abrir - boss.golpes_nucleo_restantes, boss.golpes_nucleo_para_abrir]
 		if queda_forcada:
 			status = "TERREMOTO! Retornando a base..."
+		if not boss.mensagem.is_empty():
+			status += " | " + boss.mensagem
 		info.text = "HP %d/%d | Boss %d/%d (fase %d) | %s\nA/D: mover | ESPACO: pular/wall jump | W + J/clique: bater para cima | R: reiniciar" % [
 			jogador.vida_atual, jogador.vida_maxima,
 			boss.vida_atual, boss.vida_maxima, boss.fase_atual, status
