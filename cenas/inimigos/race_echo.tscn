@@ -7,7 +7,7 @@
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(28, 28)
 
-[node name="RaceEcho" type="CharacterBody2D"]
+[node name="RaceEcho" type="CharacterBody2D" groups=["ecos_race"]]
 collision_layer = 2
 collision_mask = 0
 script = ExtResource("1")

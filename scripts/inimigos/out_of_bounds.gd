@@ -44,7 +44,6 @@ const TEMPO_RETRACAO_VISUAL: float = 0.14
 
 func _ready() -> void:
 	fixo_no_cenario = true
-	chance_drop_percentual = 0  # Item especifico ainda nao foi definido.
 	super._ready()
 	call_deferred("_buscar_apoio")
 

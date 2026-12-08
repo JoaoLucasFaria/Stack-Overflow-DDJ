@@ -22,6 +22,7 @@ var interrupcao_restante: float = 0.0
 var protecao_fase_restante: float = 0.0
 var lentidao_mutex_restante: float = 0.0
 var fator_lentidao_mutex: float = 0.7
+var fonte_contencao_bounds: Node2D
 
 
 func configurar(alvo: Jogador) -> void:
@@ -54,10 +55,14 @@ func aplicar_lentidao_mutex(duracao: float = 1.2) -> void:
 
 
 func _tempo_com_lentidao(delta: float) -> float:
+	var fator: float = 1.0
 	if lentidao_mutex_restante > 0.0:
 		lentidao_mutex_restante = maxf(0.0, lentidao_mutex_restante - delta)
-		return delta * fator_lentidao_mutex
-	return delta
+		fator = fator_lentidao_mutex
+	if protecao_fase_restante <= 0.0 and _pode_ser_interrompido() and is_instance_valid(fonte_contencao_bounds):
+		# O efeito mais forte prevalece; os dois multiplicadores nao acumulam.
+		fator = minf(fator, fonte_contencao_bounds.call("fator_contencao", self))
+	return delta * fator
 
 
 func _processar_interrupcao(delta: float) -> bool:

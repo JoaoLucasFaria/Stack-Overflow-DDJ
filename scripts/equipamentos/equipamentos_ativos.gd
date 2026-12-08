@@ -13,7 +13,8 @@ const CENAS: Dictionary = {
     &"syntax_error": preload("res://cenas/equipamentos/ataque_syntax_error.tscn"),
     &"fork_bomb": preload("res://cenas/equipamentos/isca_fork.tscn"),
     &"race_condition": preload("res://cenas/equipamentos/mutex_lock.tscn"),
-    &"deadlock": preload("res://cenas/equipamentos/interrupt.tscn")
+    &"deadlock": preload("res://cenas/equipamentos/interrupt.tscn"),
+    &"out_of_bounds": preload("res://cenas/equipamentos/bounds_check.tscn")
 }
 const NOMES: Dictionary = {
     &"memory_leak": "Escudo Memory Leak",
@@ -22,7 +23,8 @@ const NOMES: Dictionary = {
     &"syntax_error": "Golpe Syntax Error",
     &"fork_bomb": "fork() - Processo Isca",
     &"race_condition": "mutex.lock() - Exclusao Mutua",
-    &"deadlock": "interrupt() - Interrupcao"
+    &"deadlock": "interrupt() - Interrupcao",
+    &"out_of_bounds": "bounds.check() - Violação de Limites"
 }
 const EFEITOS: Dictionary = {
     &"memory_leak": "Absorve uma instancia de dano e repele inimigos moveis proximos.",
@@ -31,7 +33,8 @@ const EFEITOS: Dictionary = {
     &"syntax_error": "Fortalece o alcance e o dano do proximo ataque basico.",
     &"fork_bomb": "Cria uma isca de 5s que distrai inimigos comuns proximos.",
     &"race_condition": "Congela inimigos comuns 1,2s; desacelera chefes brevemente.",
-    &"deadlock": "Cancela ataques por 1s, inclusive chefes; nao causa dano. Recarga 40s."
+    &"deadlock": "Cancela ataques por 1s, inclusive chefes; nao causa dano. Recarga 40s.",
+    &"out_of_bounds": "Cria uma região temporária. Inimigos que saírem de seus limites recebem 3 de dano. Cada inimigo pode ser afetado uma vez por ativação. Chefes dentro da região agem um pouco mais devagar."
 }
 ## Espaco reservado para descricoes narrativas, a definir pela equipe.
 const DESCRICOES: Dictionary = {
@@ -41,7 +44,8 @@ const DESCRICOES: Dictionary = {
     &"syntax_error": "Descricao narrativa: a definir.",
     &"fork_bomb": "Descricao narrativa: a definir.",
     &"race_condition": "Descricao narrativa: a definir.",
-    &"deadlock": "Descricao narrativa: a definir."
+    &"deadlock": "Descricao narrativa: a definir.",
+    &"out_of_bounds": "Define os limites de uma região de memória. Processos que ultrapassam esses limites sofrem uma falha de execução."
 }
 const CENA_HUD: PackedScene = preload("res://cenas/equipamentos/hud_equipamentos.tscn")
 const CENA_COLETA: PackedScene = preload("res://cenas/equipamentos/hud_coleta_item.tscn")

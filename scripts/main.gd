@@ -467,7 +467,7 @@ func _ao_inimigo_derrotado(posicao: Vector2, item_id: StringName, caiu: bool, sa
 	var recompensa: Area2D = CENA_DROP.instantiate() as Area2D
 	recompensa.call("configurar", item_id)
 	sala_atual.get_node("Conteudo").add_child(recompensa)
-	recompensa.global_position = posicao + Vector2(0, -25)
+	recompensa.call("posicionar_apos_derrota", posicao, 25.0)
 	recompensa.connect("coletado", _ao_coletar_drop)
 
 

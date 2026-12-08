@@ -93,7 +93,7 @@ func _ao_derrotado(posicao: Vector2, item_id: StringName, caiu: bool) -> void:
 	var drop: Area2D = CENA_DROP.instantiate() as Area2D
 	drop.call("configurar", item_id)
 	add_child(drop)
-	drop.global_position = posicao + Vector2(0, -30)
+	drop.call("posicionar_apos_derrota", posicao, 30.0)
 	drop.coletado.connect(_ao_coletar_drop)
 
 
