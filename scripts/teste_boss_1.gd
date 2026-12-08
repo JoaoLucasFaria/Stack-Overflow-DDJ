@@ -38,6 +38,7 @@ func _ready() -> void:
 	# A torreta principal fica grudada na face INTERNA da parede direita,
 	# elevada: nem um pulo simples nem golpes do chao alcancam o corpo.
 	boss.global_position = Vector2(1080, 555)
+	boss.visual.enquadrar(26.0, 1126.0)
 	boss.derrotado.connect(_ao_derrotado)
 	boss.nucleo_atingido.connect(_ao_nucleo_atingido)
 	boss.fase_alterada.connect(_ao_fase_alterada)
@@ -256,6 +257,7 @@ func _criar_torreta_fase_2(posicao: Vector2, tempo_primeiro_tiro: float) -> void
 	inimigo.configurar(jogador)
 	# Intervalos curtos, mas com aviso antes de atirar.
 	inimigo.intervalo_ataque = 1.2
+	inimigo.set("cena_projetil", preload("res://cenas/bosses/projetil_torreta_boss_1.tscn"))
 	add_child(inimigo)
 	inimigo.tempo_ate_ataque = tempo_primeiro_tiro
 	torretas_fase_2.append(inimigo)
@@ -270,7 +272,7 @@ func _pausar_torretas(pausado: bool) -> void:
 func _limpar_projeteis_torretas() -> void:
 	# Projeteis dos mobs que ja estavam a caminho no tremor.
 	for filho in get_children():
-		if filho is Area2D and filho.scene_file_path == "res://cenas/inimigos/projetil_corrompido.tscn":
+		if filho is Area2D and filho.scene_file_path == "res://cenas/bosses/projetil_torreta_boss_1.tscn":
 			filho.queue_free()
 
 

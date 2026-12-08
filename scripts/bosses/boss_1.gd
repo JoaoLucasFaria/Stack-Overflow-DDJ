@@ -5,6 +5,7 @@ extends BossBase
 ## O nucleo exige 3 escaladas; cada golpe derruba o jogador.
 ## Ao abrir o escudo, o jogador escala de novo para acertar o corpo.
 const CENA_PROJETIL: PackedScene = preload("res://cenas/bosses/projetil_boss_1.tscn")
+const BARREIRA_VISUAL = preload("res://scripts/bosses/barreira_codigo_boss_1.gd")
 
 enum Estado { ESPERA, AVISO, RECUPERACAO, EXPOSTO, IMPACTO }
 enum Ataque { RAJADA_DIRECIONADA, CORTINA_NO_POCO, LASER_RASTEIRO }
@@ -47,13 +48,13 @@ var numero_rajada_ambiente: int = 0
 var tiros_agendados: Array[Dictionary] = []
 var projeteis_ativos: Array[Area2D] = []
 var laser_area: Area2D
-var laser_visual: ColorRect
+var laser_visual: Node2D
 var tempo_laser_ativo: float = 0.0
 
-@onready var visual: ColorRect = $Visual
+@onready var visual: Node2D = $Visual
 @onready var rotulo: Label = $Rotulo
 @onready var nucleo: StaticBody2D = $Nucleo
-@onready var nucleo_visual: ColorRect = $Nucleo/Visual
+@onready var nucleo_visual: Node2D = $Nucleo/Visual
 @onready var nucleo_indicacao: Label = $Nucleo/Indicacao
 
 
@@ -69,6 +70,8 @@ func _physics_process(delta: float) -> void:
 	if encerrado or not is_instance_valid(jogador):
 		return
 	if _processar_interrupcao(delta):
+		_atualizar_cores(delta)
+		queue_redraw()
 		return
 	delta = _tempo_com_lentidao(delta)
 
@@ -108,7 +111,7 @@ func _physics_process(delta: float) -> void:
 				vivos.append(projetil)
 		projeteis_ativos = vivos
 
-	_atualizar_cores()
+	_atualizar_cores(delta)
 	_atualizar_rotulo()
 	queue_redraw()
 
@@ -172,6 +175,7 @@ func _preparar_ataque() -> void:
 
 
 func _executar_ataque() -> void:
+	visual.comando = 0.30
 	match ataque_preparado:
 		Ataque.RAJADA_DIRECIONADA:
 			_atirar_no_jogador()
@@ -194,9 +198,9 @@ func _criar_projetil(origem: Vector2, direcao: Vector2, velocidade: float, escal
 	tiro.call("configurar", direcao, dano_ataques)
 	tiro.set("velocidade", velocidade)
 	tiro.scale = escala
-	var v: ColorRect = tiro.get_node_or_null("Visual") as ColorRect
+	var v: Node2D = tiro.get_node_or_null("Visual") as Node2D
 	if v != null:
-		v.color = cor
+		v.set("cor", cor)
 
 
 func _limpar_projeteis() -> void:
@@ -222,6 +226,9 @@ func _cancelar_ataque_para_interrupcao() -> void:
 	temporizador = 0.0
 	tempo_rajada_ambiente = 0.75
 	mensagem = "INTERRUPT() - 1s SEM ATAQUE"
+	visual.comando = 0.0
+	_atualizar_cores()
+	queue_redraw()
 
 
 func _atirar_no_jogador() -> void:
@@ -292,11 +299,9 @@ func _criar_laser_rasteiro() -> void:
 	colisao.shape = retangulo
 	laser_area.add_child(colisao)
 
-	laser_visual = ColorRect.new()
+	laser_visual = BARREIRA_VISUAL.new()
 	laser_visual.name = "FaixaLaser"
-	laser_visual.position = -retangulo.size * 0.5
-	laser_visual.size = retangulo.size
-	laser_visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	laser_visual.set("tamanho", retangulo.size)
 	laser_visual.visible = false
 	laser_visual.z_index = 4
 	laser_area.add_child(laser_visual)
@@ -305,6 +310,7 @@ func _criar_laser_rasteiro() -> void:
 func _atualizar_laser_rasteiro(delta: float) -> void:
 	if not is_instance_valid(laser_area) or not is_instance_valid(laser_visual):
 		return
+	laser_visual.tempo += delta
 
 	# Durante o golpe do nucleo, a queda forçada e a exposicao do escudo,
 	# o laser nao pode causar dano nem bloquear uma janela de contra-ataque.
@@ -314,8 +320,7 @@ func _atualizar_laser_rasteiro(delta: float) -> void:
 
 	if tempo_laser_ativo > 0.0:
 		tempo_laser_ativo = maxf(0.0, tempo_laser_ativo - delta)
-		laser_visual.visible = true
-		laser_visual.color = Color(1.0, 0.18, 0.08, 0.85)
+		laser_visual.mostrar(true, lerpf(0.25, 1.0, clampf(tempo_laser_ativo / 0.10, 0.0, 1.0)))
 		for corpo in laser_area.get_overlapping_bodies():
 			if corpo is Jogador:
 				corpo.receber_dano(dano_ataques, Vector2(corpo.global_position.x, centro_laser.y))
@@ -327,14 +332,13 @@ func _atualizar_laser_rasteiro(delta: float) -> void:
 	var avisando: bool = estado == Estado.AVISO and ataque_preparado == Ataque.LASER_RASTEIRO
 	laser_visual.visible = avisando
 	if avisando:
-		laser_visual.color = Color(1.0, 0.48, 0.08, 0.28)
+		laser_visual.mostrar(false, 1.0)
 
 
 func _ativar_laser_rasteiro() -> void:
 	tempo_laser_ativo = duracao_laser
 	if is_instance_valid(laser_visual):
-		laser_visual.visible = true
-		laser_visual.color = Color(1.0, 0.18, 0.08, 0.85)
+		laser_visual.mostrar(true, 1.0)
 
 
 func _parar_laser_rasteiro() -> void:
@@ -346,15 +350,24 @@ func _parar_laser_rasteiro() -> void:
 func _ao_golpe_bloqueado() -> void:
 	if estado != Estado.EXPOSTO:
 		mensagem = "BLOQUEADO: ACERTE O NUCLEO 3 VEZES!"
+		visual.bloqueio = 0.22
+		if is_instance_valid(jogador):
+			var ponto: Vector2 = visual.to_local(jogador.global_position + Vector2(20, 20))
+			visual.ponto_bloqueio = Vector2(clampf(ponto.x, -62, 62), clampf(ponto.y, -53, 32))
+		visual.queue_redraw()
 
 
 func _ao_receber_dano(_quantidade: int) -> void:
 	tempo_flash = 0.13
+	_atualizar_cores()
 
 
 func _ao_segunda_fase() -> void:
 	mensagem = "FASE 2: ERROS MULTIPLICADOS!"
 	tempo_rajada_ambiente = 1.3
+	visual.fase_flash = 0.42
+	_atualizar_cores()
+	_atualizar_rotulo()
 
 
 func _ao_derrota() -> void:
@@ -365,30 +378,26 @@ func _ao_derrota() -> void:
 	tiros_agendados.clear()
 	nucleo.collision_layer = 0
 	mensagem = "GUARDIAO ELIMINADO"
+	visual.reparent(get_parent())
+	visual.encerrar()
 
 
-func _atualizar_cores() -> void:
-	if tempo_flash > 0.0:
-		visual.color = Color.WHITE
-	elif estado == Estado.EXPOSTO:
-		visual.color = Color(0.24, 0.86, 0.66) if fase_atual == 1 else Color(0.68, 0.45, 0.93)
-	else:
-		visual.color = Color(0.94, 0.63, 0.23) if fase_atual == 1 else Color(0.95, 0.28, 0.50)
-
-	if estado == Estado.EXPOSTO:
-		nucleo_visual.color = Color(0.37, 0.43, 0.48)
-	elif estado == Estado.IMPACTO:
-		nucleo_visual.color = Color.WHITE
-	elif golpes_nucleo_restantes == 1:
-		nucleo_visual.color = Color(1.0, 0.37, 0.28)
-	elif golpes_nucleo_restantes == 2:
-		nucleo_visual.color = Color(1.0, 0.61, 0.24)
-	else:
-		nucleo_visual.color = Color(1.0, 0.83, 0.19)
+func _atualizar_cores(delta: float = 0.0) -> void:
+	var impacto_visual: float = clampf(temporizador / segundos_impacto, 0.0, 1.0) if estado == Estado.IMPACTO else 0.0
+	if impacto_visual > 0.0 and golpes_nucleo_restantes == 0:
+		impacto_visual = minf(1.0, impacto_visual * 1.45)
+	visual.apresentar(delta, not _esta_vulneravel(), impacto_visual, interrupcao_restante > 0.0, fase_atual, tempo_flash, estado == Estado.AVISO)
+	nucleo_visual.restantes = golpes_nucleo_restantes
+	nucleo_visual.total = golpes_nucleo_para_abrir
+	nucleo_visual.flash = impacto_visual
+	nucleo_visual.idade += delta
+	nucleo_visual.queue_redraw()
 
 
 func _atualizar_rotulo() -> void:
 	rotulo.text = "%s | FASE %d\n%s" % [nome_exibicao, fase_atual, mensagem]
+	var largura_rotulo: float = rotulo.size.x
+	rotulo.position.x = clampf(-largura_rotulo * 0.5, 8.0 - global_position.x, 1144.0 - global_position.x - largura_rotulo)
 	nucleo_indicacao.text = "NUCLEO %d/%d [W + J]" % [golpes_nucleo_para_abrir - golpes_nucleo_restantes, golpes_nucleo_para_abrir]
 
 
@@ -408,4 +417,4 @@ func _draw() -> void:
 				draw_line(to_local(Vector2(421.0, altura)), to_local(Vector2(597.0, altura)),
 					Color(1.0, 0.63, 0.23, 0.4), 3.0)
 		Ataque.LASER_RASTEIRO:
-			pass  # O proprio ColorRect do laser desenha o aviso no chao.
+			pass  # A faixa desenha o aviso no chao.

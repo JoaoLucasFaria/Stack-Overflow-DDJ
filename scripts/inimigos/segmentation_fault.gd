@@ -3,6 +3,7 @@ extends InimigoBase
 ## Entidade ancorada a uma parede. O marcador precisa ficar fora do solido.
 ## A parede mais proxima determina a posicao e a direcao de saida.
 const CENA_PROJETIL: PackedScene = preload("res://cenas/inimigos/projetil_corrompido.tscn")
+var cena_projetil: PackedScene = CENA_PROJETIL
 
 @export_category("Ancoragem na parede")
 @export_range(20.0, 120.0, 1.0) var alcance_fixacao: float = 64.0
@@ -124,7 +125,7 @@ func _executar_ataque() -> void:
 		return
 	_tempo_disparo_visual = 0.24
 	var destino: Vector2 = ALVOS.centro(alvo)
-	var tiro: Area2D = CENA_PROJETIL.instantiate() as Area2D
+	var tiro: Area2D = cena_projetil.instantiate() as Area2D
 	get_parent().add_child(tiro)
 	tiro.global_position = _origem_projetil(destino)
 	tiro.call("configurar", tiro.global_position.direction_to(destino), dano)

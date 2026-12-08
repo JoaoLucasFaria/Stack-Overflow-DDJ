@@ -41,6 +41,7 @@ func _ready() -> void:
 	add_child(boss)
 	# Posicoes independentes e editaveis pelo Lustosa no Inspector da sala.
 	boss.global_position = sala.get_node("Pontos/PosicaoBoss").global_position
+	boss.visual.enquadrar(sala.to_global(Vector2(26, 0)).x, sala.to_global(Vector2(1126, 0)).x)
 	var marcador_nucleo: Marker2D = sala.get_node("Pontos/PosicaoNucleo") as Marker2D
 	boss.get_node("Nucleo").global_position = marcador_nucleo.global_position
 	boss.derrotado.connect(_ao_derrotar_boss)
@@ -215,6 +216,7 @@ func _criar_torreta(posicao: Vector2, primeiro_tiro: float) -> void:
 	# Torretas exclusivas desta luta mantem o alcance e a cadencia originais.
 	torre.intervalo_ataque = 1.2
 	torre.set("alcance_disparo", 520.0)
+	torre.set("cena_projetil", preload("res://cenas/bosses/projetil_torreta_boss_1.tscn"))
 	add_child(torre)
 	torre.tempo_ate_ataque = primeiro_tiro
 	torretas_fase_2.append(torre)
@@ -228,7 +230,7 @@ func _pausar_torretas(pausar: bool) -> void:
 
 func _limpar_projeteis_torretas() -> void:
 	for filho in get_children():
-		if filho is Area2D and filho.scene_file_path == "res://cenas/inimigos/projetil_corrompido.tscn":
+		if filho is Area2D and filho.scene_file_path == "res://cenas/bosses/projetil_torreta_boss_1.tscn":
 			filho.queue_free()
 
 
