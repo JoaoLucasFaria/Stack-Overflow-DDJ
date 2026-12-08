@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://b6d3657ssxtod"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
-[ext_resource type="PackedScene" path="res://cenas/salas/componentes/data_cache.tscn" id="3_l8vbs"]
 [ext_resource type="PackedScene" uid="uid://culwc25asd38g" path="res://cenas/Trap.tscn" id="4_trap"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="9_spawn"]
 
@@ -302,7 +301,3 @@ position = Vector2(652, 540)
 
 [node name="SpawnBaixo" parent="Pontos" index="4"]
 position = Vector2(576, 80)
-
-[node name="BauSetorLeste" parent="." index="6" unique_id=1484144635 instance=ExtResource("3_l8vbs")]
-position = Vector2(784, 369)
-identificador = "sala_07_bau"

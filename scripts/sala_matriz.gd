@@ -8,6 +8,17 @@ extends Node2D
 signal boss_derrotado(identificador: int)
 signal altar_ativado
 
+
+const CENA_JOGADOR_TESTE: PackedScene = preload("res://cenas/player.tscn") # ajuste se o .tscn do player tiver outro nome na pasta cenas/
+const SCRIPTS_INIMIGOS_TESTE: Dictionary = {
+	"syntax_error": preload("res://scripts/inimigos/syntax_error.gd"),
+	"null_pointer": preload("res://scripts/inimigos/null_pointer.gd"),
+	"memory_leak": preload("res://scripts/inimigos/memory_leak.gd"),
+	"segmentation_fault": preload("res://scripts/inimigos/segmentation_fault.gd"),
+}
+
+
+
 const LARGURA: float = 1152.0
 const ALTURA: float = 648.0
 const PISO_Y: float = 600.0
@@ -42,6 +53,12 @@ func configurar(posicao: Vector2i, informacoes: Dictionary, alvo: Jogador, derro
 
 
 func _ready() -> void:
+	# MODO DE TESTE ISOLADO (F6): roda apenas quando você abre a sala sozinha no editor
+	if dados.is_empty():
+		_iniciar_teste_isolado_f6()
+		return
+
+	# ... mantenha o resto do seu _ready() original abaixo daqui ...
 	var mascara_necessaria: int = MapaMatriz.mascara_das_conexoes(dados.get("conexoes", {}))
 	if mascara_saidas != mascara_necessaria:
 		push_error("Modelo de sala com saídas incompatíveis: %s. Tem %d, precisa %d." % [scene_file_path, mascara_saidas, mascara_necessaria])
@@ -250,3 +267,62 @@ func _ao_derrotar_boss(identificador: int) -> void:
 	# Cria o Area2D fora do passo de fisica para evitar alterar colisores ali.
 	call_deferred("_criar_breakpoint_apos_boss")
 	boss_derrotado.emit(identificador)
+
+
+func _iniciar_teste_isolado_f6() -> void:
+	# 1. Usa o jogador se já houver um na cena, ou cria um temporário no SpawnInicio
+	jogador = get_tree().get_first_node_in_group("jogador") as Jogador
+	if jogador == null:
+		var spawn: Marker2D = get_node_or_null("Pontos/SpawnInicio") as Marker2D
+		if CENA_JOGADOR_TESTE != null and spawn != null:
+			jogador = CENA_JOGADOR_TESTE.instantiate() as Jogador
+			add_child(jogador)
+			jogador.global_position = spawn.global_position
+
+	if is_instance_valid(jogador):
+		jogador.pulo_duplo_liberado = true
+		if jogador.get("dash_component") != null:
+			jogador.dash_component.dash_desbloqueado = true
+		jogador.grapple_liberado = true
+
+	# 2. Lê todos os PontoSpawnInimigo dentro de Conteudo/SpawnsInimigos e spawna os inimigos
+	var pasta_spawns: Node2D = get_node_or_null("Conteudo/SpawnsInimigos") as Node2D
+	if pasta_spawns == null:
+		return
+	for filho in pasta_spawns.get_children():
+		if filho is PontoSpawnInimigo:
+			var tipo_sorteado: String = filho.sortear_tipo()
+			var inimigo: InimigoBase = _criar_inimigo_teste(tipo_sorteado)
+			if inimigo != null:
+				inimigo.configurar(jogador)
+				pasta_spawns.add_child(inimigo)
+				inimigo.global_position = filho.global_position
+
+
+func _criar_inimigo_teste(tipo: String) -> InimigoBase:
+	var script_inimigo: GDScript = SCRIPTS_INIMIGOS_TESTE.get(tipo)
+	if script_inimigo == null:
+		return null
+	var corpo: CharacterBody2D = CharacterBody2D.new()
+	corpo.set_script(script_inimigo)
+
+	var colisao: CollisionShape2D = CollisionShape2D.new()
+	colisao.name = "CollisionShape2D"
+	var forma: RectangleShape2D = RectangleShape2D.new()
+	forma.size = Vector2(32, 36)
+	colisao.shape = forma
+	corpo.add_child(colisao)
+
+	var visual: ColorRect = ColorRect.new()
+	visual.name = "Visual"
+	visual.position = Vector2(-16, -18)
+	visual.size = Vector2(32, 36)
+	visual.color = Color(0.9, 0.25, 0.3, 1.0)
+	corpo.add_child(visual)
+
+	var rotulo: Label = Label.new()
+	rotulo.name = "Nome"
+	rotulo.position = Vector2(-50, -38)
+	corpo.add_child(rotulo)
+
+	return corpo as InimigoBase

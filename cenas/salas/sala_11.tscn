@@ -252,62 +252,82 @@ position = Vector2(424, 548)
 direcao = 2
 quantidade = 2
 
-[node name="EspinhosTorreEsqExtMeio" parent="Conteudo" index="3" unique_id=1425789641 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreEsqExtBaixo2" parent="Conteudo" index="3" unique_id=550252812 instance=ExtResource("2_espinhos")]
+position = Vector2(245, 348)
+direcao = 2
+quantidade = 2
+
+[node name="EspinhosTorreEsqExtBaixo3" parent="Conteudo" index="4" unique_id=408575093 instance=ExtResource("2_espinhos")]
+position = Vector2(243, 397)
+direcao = 2
+quantidade = 2
+
+[node name="EspinhosTorreEsqExtMeio" parent="Conteudo" index="5" unique_id=1425789641 instance=ExtResource("2_espinhos")]
 position = Vector2(426, 499)
 direcao = 2
 quantidade = 2
 
-[node name="EspinhosTorreEsqExtMeio2" parent="Conteudo" index="4" unique_id=1062752753 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreEsqExtMeio2" parent="Conteudo" index="6" unique_id=1062752753 instance=ExtResource("2_espinhos")]
 position = Vector2(425, 279)
 direcao = 2
 quantidade = 2
 
-[node name="EspinhosTorreEsqExtAlto" parent="Conteudo" index="5" unique_id=1066186599 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreEsqExtAlto" parent="Conteudo" index="7" unique_id=1066186599 instance=ExtResource("2_espinhos")]
 position = Vector2(426, 330)
 direcao = 2
 quantidade = 2
 
-[node name="EspinhosTorreEsqIntBaixo" parent="Conteudo" index="6" unique_id=1938565544 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreEsqIntBaixo" parent="Conteudo" index="8" unique_id=1938565544 instance=ExtResource("2_espinhos")]
 position = Vector2(486, 450)
 direcao = 3
 quantidade = 4
 
-[node name="EspinhosTorreEsqIntAlto" parent="Conteudo" index="7" unique_id=1623993260 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreEsqIntAlto" parent="Conteudo" index="9" unique_id=1623993260 instance=ExtResource("2_espinhos")]
 position = Vector2(486, 225)
 direcao = 3
 quantidade = 4
 
-[node name="EspinhosTorreEsqIntAlto2" parent="Conteudo" index="8" unique_id=1833622908 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreEsqIntAlto2" parent="Conteudo" index="10" unique_id=1833622908 instance=ExtResource("2_espinhos")]
 position = Vector2(290, 161)
 direcao = 3
 quantidade = 4
 
-[node name="EspinhosTorreEsqIntAlto3" parent="Conteudo" index="9" unique_id=866467356 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreEsqIntAlto3" parent="Conteudo" index="11" unique_id=866467356 instance=ExtResource("2_espinhos")]
 position = Vector2(291, 376)
 direcao = 3
 quantidade = 4
 
-[node name="EspinhosTorreDirIntBaixo" parent="Conteudo" index="10" unique_id=1400936974 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreDirIntBaixo" parent="Conteudo" index="12" unique_id=1400936974 instance=ExtResource("2_espinhos")]
 position = Vector2(652, 350)
 direcao = 2
 quantidade = 4
 
-[node name="EspinhosTorreDirIntAlto" parent="Conteudo" index="11" unique_id=1582691974 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreDirIntBaixo2" parent="Conteudo" index="13" unique_id=597529564 instance=ExtResource("2_espinhos")]
+position = Vector2(243, 264)
+direcao = 2
+quantidade = 4
+
+[node name="EspinhosTorreDirIntBaixo3" parent="Conteudo" index="14" unique_id=610491831 instance=ExtResource("2_espinhos")]
+position = Vector2(246, 183)
+direcao = 2
+quantidade = 4
+
+[node name="EspinhosTorreDirIntAlto" parent="Conteudo" index="15" unique_id=1582691974 instance=ExtResource("2_espinhos")]
 position = Vector2(652, 150)
 direcao = 2
 quantidade = 3
 
-[node name="EspinhosTorreDirExtAlto" parent="Conteudo" index="12" unique_id=330848299 instance=ExtResource("2_espinhos")]
-position = Vector2(712, 225)
+[node name="EspinhosTorreDirExtAlto" parent="Conteudo" index="16" unique_id=330848299 instance=ExtResource("2_espinhos")]
+position = Vector2(711, 351)
 direcao = 3
 quantidade = 5
 
-[node name="EspinhosTorreDirExtBaixo" parent="Conteudo" index="13" unique_id=545040407 instance=ExtResource("2_espinhos")]
+[node name="EspinhosTorreDirExtBaixo" parent="Conteudo" index="17" unique_id=545040407 instance=ExtResource("2_espinhos")]
 position = Vector2(712, 475)
 direcao = 3
 quantidade = 5
 
-[node name="EspinhosChaoDireita" parent="Conteudo" index="14" unique_id=810026509 instance=ExtResource("2_espinhos")]
+[node name="EspinhosChaoDireita" parent="Conteudo" index="18" unique_id=810026509 instance=ExtResource("2_espinhos")]
 position = Vector2(720, 586)
 quantidade = 12
 
