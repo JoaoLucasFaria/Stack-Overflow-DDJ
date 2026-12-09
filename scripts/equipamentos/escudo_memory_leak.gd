@@ -62,5 +62,5 @@ func _repelir_agressor_proximo(origem_dano: Vector2) -> void:
 
 
 func _draw() -> void:
-    draw_arc(Vector2.ZERO, 35.0, 0.0, TAU, 48, Color(0.39, 1.0, 0.63, 0.9), 5.0)
-    draw_circle(Vector2.ZERO, 31.0, Color(0.32, 0.85, 0.52, 0.12))
+    draw_arc(Vector2(0, -15), 46.0, 0.0, TAU, 48, Color(0.39, 1.0, 0.63, 0.9), 5.0)
+    draw_circle(Vector2(0, -15), 43.5, Color(0.32, 0.85, 0.52, 0.12))

@@ -139,6 +139,8 @@ func usar_slot(indice: int) -> void:
         return
     if not is_instance_valid(jogador) or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
         return
+    if jogador.usando_recovery_flask():
+        return
     # No limite nao e possivel usar Q/E; apenas acertos basicos reduzem STACK.
     if jogador.overflow_atual >= jogador.overflow_maximo:
         aviso.emit("OVERFLOW MAXIMO! Acerte ataques basicos para liberar os itens.")

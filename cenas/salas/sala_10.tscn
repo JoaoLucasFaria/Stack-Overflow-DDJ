@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://dkewa0fpwhxu7"]
+[gd_scene load_steps=14 format=3 uid="uid://dkewa0fpwhxu7"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="9_spawn"]
@@ -214,17 +214,6 @@ color = Color(0.31, 0.64, 0.73, 1)
 [node name="DegrauPonteDir" type="StaticBody2D" parent="Plataformas" index="5"]
 position = Vector2(910, 370)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/DegrauPonteDir" index="0"]
-position = Vector2(80, 6.5)
-shape = SubResource("shape_plat_vertice_topo")
-one_way_collision = true
-
-[node name="Visual" type="ColorRect" parent="Plataformas/DegrauPonteDir" index="1"]
-offset_right = 160.0
-offset_bottom = 13.0
-mouse_filter = 2
-color = Color(0.31, 0.64, 0.73, 1)
-
 [node name="BordaDir" type="ColorRect" parent="Decoracao" index="0"]
 offset_left = 1126.0
 offset_top = 490.0
@@ -241,128 +230,11 @@ offset_bottom = 605.0
 mouse_filter = 2
 color = Color(0.28, 0.76, 0.71, 1)
 
-[node name="ArestaHorizontalSup" type="ColorRect" parent="Decoracao" index="2"]
-offset_left = 282.0
-offset_top = 264.0
-offset_right = 870.0
-offset_bottom = 270.0
-mouse_filter = 2
-color = Color(0.88, 0.28, 0.36, 0.75)
-
-[node name="ArestaDiagTopoEsq" type="ColorRect" parent="Decoracao" index="3"]
-offset_left = 573.0
-offset_top = 152.0
-offset_right = 579.0
-offset_bottom = 535.0
-rotation = 0.58
-mouse_filter = 2
-color = Color(0.88, 0.28, 0.36, 0.75)
-
-[node name="ArestaDiagTopoDir" type="ColorRect" parent="Decoracao" index="4"]
-offset_left = 573.0
-offset_top = 152.0
-offset_right = 579.0
-offset_bottom = 535.0
-rotation = -0.58
-mouse_filter = 2
-color = Color(0.88, 0.28, 0.36, 0.75)
-
-[node name="ArestaDiagCruzEsq" type="ColorRect" parent="Decoracao" index="5"]
-offset_left = 282.0
-offset_top = 268.0
-offset_right = 288.0
-offset_bottom = 915.0
-rotation = -1.16
-mouse_filter = 2
-color = Color(0.88, 0.28, 0.36, 0.75)
-
-[node name="ArestaDiagCruzDir" type="ColorRect" parent="Decoracao" index="6"]
-offset_left = 868.0
-offset_top = 264.0
-offset_right = 874.0
-offset_bottom = 911.0
-rotation = 1.16
-mouse_filter = 2
-color = Color(0.88, 0.28, 0.36, 0.75)
-
-[node name="CirculoGrafoSup" type="ColorRect" parent="Decoracao" index="7"]
-offset_left = 250.0
-offset_top = 115.0
-offset_right = 902.0
-offset_bottom = 120.0
-mouse_filter = 2
-color = Color(0.28, 0.76, 0.71, 0.35)
-
-[node name="CirculoGrafoInf" type="ColorRect" parent="Decoracao" index="8"]
-offset_left = 250.0
-offset_top = 528.0
-offset_right = 902.0
-offset_bottom = 533.0
-mouse_filter = 2
-color = Color(0.28, 0.76, 0.71, 0.35)
-
-[node name="CirculoGrafoEsq" type="ColorRect" parent="Decoracao" index="9"]
-offset_left = 250.0
-offset_top = 115.0
-offset_right = 255.0
-offset_bottom = 533.0
-mouse_filter = 2
-color = Color(0.28, 0.76, 0.71, 0.35)
-
-[node name="CirculoGrafoDir" type="ColorRect" parent="Decoracao" index="10"]
-offset_left = 897.0
-offset_top = 115.0
-offset_right = 902.0
-offset_bottom = 533.0
-mouse_filter = 2
-color = Color(0.28, 0.76, 0.71, 0.35)
-
-[node name="VerticeTopo" type="ColorRect" parent="Decoracao" index="11"]
-offset_left = 562.0
-offset_top = 136.0
-offset_right = 590.0
-offset_bottom = 164.0
-mouse_filter = 2
-color = Color(0.95, 0.32, 0.4, 1)
-
-[node name="VerticeEsqSup" type="ColorRect" parent="Decoracao" index="12"]
-offset_left = 268.0
-offset_top = 252.0
-offset_right = 296.0
-offset_bottom = 280.0
-mouse_filter = 2
-color = Color(0.95, 0.32, 0.4, 1)
-
-[node name="VerticeDirSup" type="ColorRect" parent="Decoracao" index="13"]
-offset_left = 856.0
-offset_top = 252.0
-offset_right = 884.0
-offset_bottom = 280.0
-mouse_filter = 2
-color = Color(0.95, 0.32, 0.4, 1)
-
-[node name="VerticeEsqInf" type="ColorRect" parent="Decoracao" index="14"]
-offset_left = 365.0
-offset_top = 476.0
-offset_right = 393.0
-offset_bottom = 504.0
-mouse_filter = 2
-color = Color(0.95, 0.32, 0.4, 1)
-
-[node name="VerticeDirInf" type="ColorRect" parent="Decoracao" index="15"]
-offset_left = 759.0
-offset_top = 476.0
-offset_right = 787.0
-offset_bottom = 504.0
-mouse_filter = 2
-color = Color(0.95, 0.32, 0.4, 1)
-
 [node name="SpawnsInimigos" type="Node2D" parent="Conteudo" index="0"]
 
 [node name="Inimigo_1" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="0"]
 position = Vector2(880, 568)
 script = ExtResource("9_spawn")
-tipo_inimigo = "syntax_error"
 tipos_possiveis = 7
 
 [node name="Inimigo_2" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="1"]

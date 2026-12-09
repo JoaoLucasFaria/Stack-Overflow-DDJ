@@ -3,6 +3,10 @@ extends CharacterBody2D
 
 const SCRIPT_PATCHES = preload("res://scripts/patches/gerenciador_patches.gd")
 const SCRIPT_ITENS = preload("res://scripts/itens/inventario_utilitarios.gd")
+const RECOVERY_FLASK_CAPACIDADE: int = 2
+const RECOVERY_FLASK_FRACAO_CURA: float = 0.35
+const RECOVERY_FLASK_DURACAO: float = 0.85
+const RECOVERY_FLASK_FATOR_MOVIMENTO: float = 0.5
 var patches: GerenciadorPatches
 var utilitarios: InventarioUtilitarios
 var tempo_bloqueio_ataque: float = 0.0
@@ -37,8 +41,11 @@ signal vida_alterada(atual: int, maxima: int)
 signal morreu
 signal overflow_alterado(atual: float, maximo: float)
 signal overflow_estourou
+signal recovery_flask_alterado(recarregado: bool)
 
 var vida_atual: int = 10
+var cargas_recovery_flask: int = RECOVERY_FLASK_CAPACIDADE
+var tempo_recovery_flask: float = 0.0
 @export_category("Stack Overflow (interface para Frente A)")
 @export_range(1.0, 1000.0, 1.0) var overflow_maximo: float = 100.0
 var overflow_atual: float = 0.0
@@ -65,6 +72,7 @@ var pulo_duplo_liberado: bool = false
 var grapple_liberado: bool = false
 
 @onready var dash_component: DashComponent = $DashComponent
+@onready var visual = $Visual
 
 
 func _ready() -> void:
@@ -83,7 +91,63 @@ func _ready() -> void:
 	overflow_alterado.emit(overflow_atual, overflow_maximo)
 
 
+func _unhandled_key_input(evento: InputEvent) -> void:
+	if evento.is_action_pressed("usar_recovery_flask") and iniciar_recovery_flask():
+		get_viewport().set_input_as_handled()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PAUSED:
+		cancelar_recovery_flask()
+
+
+func usando_recovery_flask() -> bool:
+	return tempo_recovery_flask > 0.0
+
+
+func iniciar_recovery_flask() -> bool:
+	if usando_recovery_flask() or cargas_recovery_flask <= 0 or vida_atual <= 0 or vida_atual >= vida_maxima:
+		return false
+	if not can_process() or not is_physics_processing() or dash_component.esta_dashing:
+		return false
+	if tempo_bloqueio_ataque > 0.0 or tempo_knockback > 0.0 or _mapa_aberto():
+		return false
+	tempo_recovery_flask = RECOVERY_FLASK_DURACAO
+	velocity.x *= RECOVERY_FLASK_FATOR_MOVIMENTO
+	recovery_flask_alterado.emit(false)
+	return true
+
+
+func cancelar_recovery_flask() -> void:
+	if usando_recovery_flask():
+		tempo_recovery_flask = 0.0
+		recovery_flask_alterado.emit(false)
+
+
+func _mapa_aberto() -> bool:
+	return get_tree().get_first_node_in_group("mapa_exploracao_aberto") != null
+
+
+func _avancar_recovery_flask(delta: float) -> void:
+	if not usando_recovery_flask():
+		return
+	if _mapa_aberto():
+		cancelar_recovery_flask()
+		return
+	tempo_recovery_flask = maxf(0.0, tempo_recovery_flask - delta)
+	if usando_recovery_flask():
+		return
+	if vida_atual > 0 and vida_atual < vida_maxima:
+		var cura: int = ceili(float(vida_maxima) * RECOVERY_FLASK_FRACAO_CURA)
+		vida_atual = mini(vida_maxima, vida_atual + cura)
+		cargas_recovery_flask -= 1
+		vida_alterada.emit(vida_atual, vida_maxima)
+	recovery_flask_alterado.emit(false)
+
+
 func _physics_process(delta: float) -> void:
+	visual.deslizando = false
+	_avancar_recovery_flask(delta)
 	_atualizar_plataformas_ignoradas()
 	lentidao_deadlock_restante = maxf(0.0, lentidao_deadlock_restante - delta)
 	if lentidao_deadlock_restante <= 0.0:
@@ -94,12 +158,18 @@ func _physics_process(delta: float) -> void:
 	tempo_trava_wall_jump = maxf(0.0, tempo_trava_wall_jump - delta)
 	if tempo_travamento_overflow_restante > 0.0:
 		tempo_travamento_overflow_restante = maxf(0.0, tempo_travamento_overflow_restante - delta)
-		velocity = Vector2.ZERO
-		$ColorRect.modulate = Color(1.0, 0.42, 0.32, 1.0)
+		velocity.x = 0.0
+		visual.modulate = Color(1.0, 0.42, 0.32, 1.0)
+		if usando_recovery_flask():
+			if not is_on_floor():
+				velocity += get_gravity() * delta
+			move_and_slide()
+		else:
+			velocity.y = 0.0
 		return
 
 	# Feedback visual durante a invencibilidade
-	$ColorRect.modulate = Color(
+	visual.modulate = Color(
 	1.0, 1.0, 1.0,
 	0.45 if tempo_iframes > 0.0 else 1.0
 )
@@ -130,7 +200,7 @@ func _physics_process(delta: float) -> void:
 		direcao_olhar = -1 if direcao < 0.0 else 1
 
 	# Um único lugar controla o movimento físico (inclusive durante o dash).
-	dash_component.atualizar(delta, no_chao, direcao_olhar)
+	dash_component.atualizar(delta, no_chao, direcao_olhar, not usando_recovery_flask())
 	if dash_component.esta_dashing:
 		velocity = dash_component.obter_velocidade_dash() * fator_lentidao_deadlock
 		move_and_slide()
@@ -152,12 +222,15 @@ func _physics_process(delta: float) -> void:
 		jumps_remaining = quantidade_pulos_disponiveis()
 
 	# Deslizamento: apenas enquanto cai e pressiona contra uma parede.
+	if segurando_parede and velocity.y > 0.0:
+		visual.deslizando = true
 	if segurando_parede and velocity.y > velocidade_maxima_wall_slide:
 		velocity.y = velocidade_maxima_wall_slide
 
 	# Wall Jump: nao consome os pulos aereos, sempre disponivel desde o inicio.
 	if pediu_pulo and segurando_parede:
-		velocity.x = normal_parede.x * impulso_wall_jump_x
+		visual.deslizando = false
+		velocity.x = normal_parede.x * impulso_wall_jump_x * (RECOVERY_FLASK_FATOR_MOVIMENTO if usando_recovery_flask() else 1.0)
 		velocity.y = impulso_wall_jump_y
 		tempo_trava_wall_jump = trava_direcao_wall_jump
 		jump_released = false
@@ -166,6 +239,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if pediu_pulo and jumps_remaining > 0:
+		if not no_chao and pulo_duplo_liberado:
+			visual.tocar_evento(&"double_jump")
 		velocity.y = JUMP_VELOCITY
 		jumps_remaining -= 1
 		jump_released = false
@@ -184,6 +259,8 @@ func _physics_process(delta: float) -> void:
 
 	# Durante alguns milissegundos o impulso horizontal do Wall Jump tem prioridade.
 	var velocidade_efetiva: float = SPEED * (patches.multiplicador_velocidade() if is_instance_valid(patches) else 1.0)
+	if usando_recovery_flask():
+		velocidade_efetiva *= RECOVERY_FLASK_FATOR_MOVIMENTO
 	if tempo_trava_wall_jump <= 0.0:
 		if not is_zero_approx(direcao):
 			velocity.x = direcao * velocidade_efetiva * fator_lentidao_deadlock
@@ -404,6 +481,7 @@ func receber_dano(dano: int, origem_dano: Vector2 = Vector2.ZERO) -> void:
 		tempo_iframes = maxf(tempo_iframes, 0.25)
 		return
 
+	cancelar_recovery_flask()
 	vida_atual = maxi(vida_atual - dano, 0)
 	vida_alterada.emit(vida_atual, vida_maxima)
 	if is_instance_valid(patches) and vida_atual > 0:
@@ -427,6 +505,7 @@ func receber_dano(dano: int, origem_dano: Vector2 = Vector2.ZERO) -> void:
 		morrer()
 
 func morrer() -> void:
+	cancelar_recovery_flask()
 	if is_instance_valid(utilitarios) and utilitarios.tentar_reviver():
 		return
 	print("O personagem morreu!")
@@ -435,7 +514,9 @@ func morrer() -> void:
 
 
 func preparar_para_nova_sala() -> void:
+	visual.limpar_estado()
 	## Mantém a vida e os desbloqueios. Reinicia apenas estados transitórios.
+	cancelar_recovery_flask()
 	_finalizar_descida()
 	velocity = Vector2.ZERO
 	jumps_remaining = quantidade_pulos_disponiveis()
@@ -476,6 +557,7 @@ func _estourar_overflow() -> void:
 	## Penalidade direta: nao pode ser anulada pelo escudo nem pelos i-frames.
 	## Nao zera a barra: ao atingir o limite, equipamentos ficam bloqueados.
 	## A invencibilidade durante o travamento evita dano inevitavel em sequencia.
+	cancelar_recovery_flask()
 	dash_component.cancelar_dash()
 	tempo_knockback = 0.0
 	tempo_travamento_overflow_restante = segundos_travamento_overflow
@@ -497,5 +579,8 @@ func descansar() -> void:
 	## BREAKPOINT recupera HP, mas NAO reduz STACK nem altera equipamentos.
 	if vida_atual <= 0:
 		return
+	cancelar_recovery_flask()
 	vida_atual = vida_maxima
+	cargas_recovery_flask = RECOVERY_FLASK_CAPACIDADE
 	vida_alterada.emit(vida_atual, vida_maxima)
+	recovery_flask_alterado.emit(true)
