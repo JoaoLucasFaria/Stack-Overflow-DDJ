@@ -1,9 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://fjvnnnmx7a3y"]
+[gd_scene load_steps=5 format=3 uid="uid://fjvnnnmx7a3y"]
 
 [ext_resource type="Script" uid="uid://berp1svot2yak" path="res://scripts/inimigos/segmentation_fault.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://d2rh0guamtnd8" path="res://assets/inimigos/segmentation_fault.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://lryhoa4a66iu" path="res://scripts/inimigos/visual_inimigo.gd" id="3_visual"]
 
 [sub_resource type="RectangleShape2D" id="shape_enemy"]
-size = Vector2(30, 30)
+size = Vector2(42, 44)
 
 [node name="SegmentationFault" type="CharacterBody2D"]
 collision_layer = 2
@@ -15,21 +17,22 @@ alcance_ataque = 50.0
 intervalo_ataque = 1.4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-1, -1)
 shape = SubResource("shape_enemy")
 
-[node name="Visual" type="ColorRect" parent="."]
-offset_left = -15.0
-offset_top = -15.0
-offset_right = 15.0
-offset_bottom = 15.0
-mouse_filter = 2
-color = Color(0.98, 0.7, 0.24, 1)
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_sprite")
+hframes = 6
+script = ExtResource("3_visual")
+cor_dados = Color(1, 0.23, 0.39, 1)
+flutua = true
 
 [node name="Nome" type="Label" parent="."]
 offset_left = -95.0
-offset_top = -44.0
+offset_top = -70.0
 offset_right = 95.0
-offset_bottom = -22.0
+offset_bottom = -48.0
 theme_override_font_sizes/font_size = 13
 text = "Segmentation Fault"
 horizontal_alignment = 1

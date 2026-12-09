@@ -2,20 +2,28 @@ extends InimigoBase
 
 ## Bomba de processos: fixa no teto/plataforma, ate tres filhos vivos.
 const CENA_FILHO: PackedScene = preload("res://cenas/inimigos/child_process.tscn")
+const FOLGA_TETO: float = 6.0
+const FOLGA_LATERAL: float = 2.0
 
 @export_category("Colmeia de processos")
 @export_range(1, 6, 1) var maximo_filhos: int = 3
-@export_range(1.5, 12.0, 0.25) var intervalo_spawn: float = 4.5
+@export_range(0.1, 5.0, 0.05) var atraso_primeiro_spawn: float = 0.8
+@export_range(1.5, 12.0, 0.25) var intervalo_spawn: float = 2.5
 @export_range(80.0, 1000.0, 10.0) var alcance_ativacao: float = 630.0
 @export_range(90.0, 520.0, 10.0) var alcance_fixacao: float = 425.0
 var filhos: Array[InimigoBase] = []
-var relogio: float = 2.0
+var relogio: float = 0.0
+var _tempo_spawn_visual: float = 0.0
+var _pulso_visual: float = 0.0
 var preso: bool = false
 
 
 func _ready() -> void:
 	fixo_no_cenario = true
+	relogio = atraso_primeiro_spawn
 	super._ready()
+	var sprite: VisualInimigo = $Visual
+	sprite.draw.connect(_desenhar_terminais.bind(sprite))
 	call_deferred("_ancorar")
 
 
@@ -23,6 +31,15 @@ func _ancorar() -> void:
 	# O Main atribui a posicao do marcador apos add_child, por isso o defer.
 	if not is_inside_tree() or encerrado:
 		return
+	var colisao: CollisionShape2D = $CollisionShape2D
+	var forma_relativa: Transform2D = colisao.global_transform
+	forma_relativa.origin -= global_position
+	var limites: Rect2 = forma_relativa * colisao.shape.get_rect()
+	var afastamento: float = FOLGA_TETO - limites.position.y
+	var teste := PhysicsShapeQueryParameters2D.new()
+	teste.shape = colisao.shape
+	teste.collision_mask = collision_mask
+	teste.exclude = [get_rid()]
 	var espaco: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
 	var melhor: Vector2 = Vector2.ZERO
 	var melhor_distancia: float = INF
@@ -38,12 +55,8 @@ func _ancorar() -> void:
 		if normal.y < 0.6:
 			continue
 		var ponto: Vector2 = hit.get("position", origem_raio)
-		var candidato: Vector2 = ponto + Vector2(0, 22)
-		var teste: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-		teste.shape = $CollisionShape2D.shape
-		teste.transform = Transform2D(0.0, candidato)
-		teste.collision_mask = 1
-		teste.exclude = [get_rid()]
+		var candidato: Vector2 = ponto + Vector2(0, afastamento)
+		teste.transform = forma_relativa.translated(candidato)
 		if not espaco.intersect_shape(teste, 1).is_empty():
 			continue
 		var distancia: float = global_position.distance_to(candidato)
@@ -56,26 +69,23 @@ func _ancorar() -> void:
 		var cenario: Node = get_parent().get_parent() if get_parent().get_parent() != null else get_parent()
 		for col in cenario.find_children("*", "CollisionShape2D", true, false):
 			var forma: CollisionShape2D = col as CollisionShape2D
-			if forma == null or not (forma.get_parent() is StaticBody2D):
+			var suporte: StaticBody2D = forma.get_parent() as StaticBody2D
+			if forma.disabled or suporte == null or (suporte.collision_layer & collision_mask) == 0:
 				continue
 			var retangulo: RectangleShape2D = forma.shape as RectangleShape2D
 			if retangulo == null:
 				continue
-			var centro: Vector2 = forma.global_position
-			var metade: Vector2 = retangulo.size * 0.5
-			var baixo: float = centro.y + metade.y
+			var plataforma: Rect2 = forma.global_transform * retangulo.get_rect()
+			var baixo: float = plataforma.end.y
 			if baixo >= global_position.y - 25.0 or global_position.y - baixo > alcance_fixacao:
 				continue
-			var x: float = clampf(global_position.x, centro.x - metade.x + 22.0, centro.x + metade.x - 22.0)
-			if x < centro.x - metade.x + 15.0 or x > centro.x + metade.x - 15.0:
+			var esquerda: float = plataforma.position.x - limites.position.x + FOLGA_LATERAL
+			var direita: float = plataforma.end.x - limites.end.x - FOLGA_LATERAL
+			if esquerda > direita:
 				continue
-			var candidato: Vector2 = Vector2(x, baixo + 22.0)
-			var teste: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
-			teste.shape = $CollisionShape2D.shape
-			teste.transform = Transform2D(0.0, candidato)
-			teste.collision_mask = 1
-			teste.exclude = [get_rid()]
-			if get_world_2d().direct_space_state.intersect_shape(teste, 1).is_empty():
+			var candidato := Vector2(clampf(global_position.x, esquerda, direita), baixo + afastamento)
+			teste.transform = forma_relativa.translated(candidato)
+			if espaco.intersect_shape(teste, 1).is_empty():
 				var distancia: float = global_position.distance_to(candidato)
 				if distancia < melhor_distancia:
 					melhor_distancia = distancia
@@ -86,6 +96,41 @@ func _ancorar() -> void:
 	else:
 		# Nao gera uma colmeia no chao em salas sem teto alcancavel.
 		queue_free()
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if encerrado:
+		return
+	var sprite: VisualInimigo = $Visual
+	_tempo_spawn_visual = maxf(0.0, _tempo_spawn_visual - delta)
+	_pulso_visual += delta
+	if _tempo_spawn_visual > 0.16:
+		sprite.posar(3, Color(1.60, 0.94, 1.16) if tempo_flash > 0.0 else Color(1.28, 1.06, 1.16))
+	elif tempo_flash > 0.0:
+		sprite.posar(4, Color(1.6, 0.94, 1.16))
+	elif _tempo_spawn_visual > 0.0:
+		sprite.posar(4)
+	elif (
+		preso and is_instance_valid(jogador) and jogador.vida_atual > 0
+		and interrupcao_restante <= 0.0 and filhos.size() < maximo_filhos
+		and global_position.distance_to(jogador.global_position) <= alcance_ativacao
+		and relogio < 0.70
+	):
+		sprite.posar(2 if relogio < 0.26 else 1)
+	else:
+		sprite.posar(0, Color(1.07 + sin(_pulso_visual * 4.0) * 0.13, 1.0, 1.1))
+
+
+func _desenhar_terminais(sprite: VisualInimigo) -> void:
+	for indice in 3:
+		var fase: float = fposmod(_pulso_visual * 0.75 + indice * 0.34, 1.0)
+		var x: float = -10.0 + indice * 7.0 + floorf(fase * 3.0)
+		var y: float = 10.0 + floorf(fase * 13.0)
+		var cor := Color("#ffc3d1")
+		cor.a = sin(fase * PI) * (0.78 if _tempo_spawn_visual > 0.0 else 0.56)
+		sprite.draw_rect(Rect2(x, y, 2, 1), cor)
+		sprite.draw_rect(Rect2(x + 2.0, y + 2.0, 2, 1), cor)
 
 
 func _pensar(delta: float) -> void:
@@ -100,7 +145,7 @@ func _pensar(delta: float) -> void:
 	if filhos.size() >= maximo_filhos:
 		return
 	relogio -= delta
-	if relogio <= 0.0:
+	if relogio <= 0.0001:
 		call_deferred("_criar_filho")
 		relogio = intervalo_spawn
 
@@ -114,6 +159,10 @@ func _criar_filho() -> void:
 	pai.add_child(processo)
 	processo.global_position = global_position + Vector2(randf_range(-14.0, 14.0), 35)
 	filhos.append(processo)
+	_tempo_spawn_visual = 0.40
+	var sprite: VisualInimigo = $Visual
+	sprite.frame = 3
+	sprite.posar(3, Color(1.28, 1.06, 1.16))
 
 
 func _iniciar_ataque() -> void:
@@ -127,12 +176,9 @@ func _executar_ataque() -> void:
 func _morrer() -> void:
 	# Filhos vivos sao destruídos com a colmeia; nao geram drops.
 	for filho in filhos:
-		if is_instance_valid(filho):
+		if is_instance_valid(filho) and not filho.is_queued_for_deletion():
+			var sprite: VisualInimigo = filho.get_node("Visual")
+			sprite.fragmentar(sprite.quadro_morte)
 			filho.queue_free()
 	filhos.clear()
 	super._morrer()
-
-
-func _draw() -> void:
-	if preso:
-		draw_line(Vector2(0, -23), Vector2(0, -15), Color(0.73, 0.38, 1), 5.0)

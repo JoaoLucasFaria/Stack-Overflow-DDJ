@@ -1,9 +1,11 @@
-[gd_scene load_steps=3 format=3 uid="uid://by3xtdf8ue0ls"]
+[gd_scene load_steps=5 format=3 uid="uid://by3xtdf8ue0ls"]
 
 [ext_resource type="Script" uid="uid://corrcfdswpavk" path="res://scripts/inimigos/null_pointer.gd" id="1_enemy"]
+[ext_resource type="Texture2D" uid="uid://byn65thqnqv3e" path="res://assets/inimigos/null_pointer.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://lryhoa4a66iu" path="res://scripts/inimigos/visual_inimigo.gd" id="3_visual"]
 
 [sub_resource type="RectangleShape2D" id="shape_enemy"]
-size = Vector2(30, 30)
+size = Vector2(31, 51)
 
 [node name="NullPointer" type="CharacterBody2D"]
 collision_layer = 2
@@ -15,21 +17,24 @@ velocidade = 0.0
 alcance_ataque = 50.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0.5, 1.5)
 shape = SubResource("shape_enemy")
 
-[node name="Visual" type="ColorRect" parent="."]
-offset_left = -15.0
-offset_top = -15.0
-offset_right = 15.0
-offset_bottom = 15.0
-mouse_filter = 2
-color = Color(0.68, 0.37, 0.93, 1)
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("2_sprite")
+hframes = 6
+script = ExtResource("3_visual")
+cor_dados = Color(1, 0.25, 0.65, 1)
+quadro_morte = 2
+flutua = true
 
 [node name="Nome" type="Label" parent="."]
 offset_left = -95.0
-offset_top = -44.0
+offset_top = -68.0
 offset_right = 95.0
-offset_bottom = -22.0
+offset_bottom = -46.0
 theme_override_font_sizes/font_size = 13
 text = "Null Pointer"
 horizontal_alignment = 1

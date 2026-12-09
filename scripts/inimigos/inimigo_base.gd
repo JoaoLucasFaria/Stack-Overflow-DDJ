@@ -36,10 +36,11 @@ var tempo_empurrao: float = 0.0
 var velocidade_empurrao: float = 0.0
 ## Controle nao letal de equipamentos. O tempo diminui por fisica.
 var interrupcao_restante: float = 0.0
+const ALVOS = preload("res://scripts/inimigos/alvos_hostis.gd")
 var isca_atual: Node2D
 
 
-@onready var visual: ColorRect = $Visual
+@onready var visual: CanvasItem = $Visual
 @onready var rotulo: Label = $Nome
 
 
@@ -56,6 +57,7 @@ func _ready() -> void:
 	if not is_instance_valid(jogador):
 		jogador = get_tree().get_first_node_in_group("jogador") as Jogador
 	rotulo.text = nome_visivel
+	rotulo.hide()
 # 	Impede que inimigo e jogador se empurrem fisicamente
 	if is_instance_valid(jogador):
 		add_collision_exception_with(jogador)
@@ -123,20 +125,23 @@ func interromper_ataques(duracao: float = 1.0) -> bool:
 	return true
 
 
-func definir_isca(isca: Node2D) -> void:
-	isca_atual = isca
-
-
 func _alvo_da_ia() -> Node2D:
-	if is_instance_valid(isca_atual) and not isca_atual.is_queued_for_deletion():
-		if global_position.distance_to(isca_atual.global_position) < 360.0:
-			return isca_atual
-	for nodo in get_tree().get_nodes_in_group("iscas_fork"):
-		var isca: Node2D = nodo as Node2D
-		if isca != null and not isca.is_queued_for_deletion() and global_position.distance_to(isca.global_position) < 350.0:
-			isca_atual = isca
-			return isca
-	return jogador
+	var alvo: Node2D = ALVOS.escolher(self, jogador, isca_atual, _pode_mirar_isca)
+	isca_atual = alvo if ALVOS.isca_ativa(alvo) else null
+	return alvo
+
+
+func _pode_mirar_isca(_isca: Node2D) -> bool:
+	return true
+
+
+func _ferir_alvo(alvo: Node2D) -> bool:
+	if not is_instance_valid(alvo):
+		return false
+	if alvo != jogador and (not ALVOS.isca_ativa(alvo) or not ALVOS.caminho_livre(self, global_position, alvo.global_position, [get_rid(), jogador.get_rid()])):
+		return false
+	ALVOS.ferir(alvo, dano, global_position)
+	return true
 
 
 func _pensar(_delta: float) -> void:
@@ -192,11 +197,7 @@ func _iniciar_ataque() -> void:
 
 func _executar_ataque() -> void:
 	if _alvo_proximo(alcance_ataque + 18.0):
-		var alvo: Node2D = _alvo_da_ia()
-		if alvo != jogador and alvo.has_method("receber_impacto"):
-			alvo.call("receber_impacto")
-		elif is_instance_valid(jogador):
-			jogador.receber_dano(dano, global_position)
+		_ferir_alvo(_alvo_da_ia())
 
 
 func receber_dano(quantidade: int) -> void:
@@ -215,6 +216,9 @@ func _morrer() -> void:
 		jogador.patches.registrar_abate_comum()
 	var caiu: bool = randi_range(1, 100) <= chance_drop_percentual
 	derrotado.emit(global_position, item_id, caiu)
+	var sprite := visual as VisualInimigo
+	if sprite != null:
+		sprite.fragmentar(sprite.quadro_morte)
 	queue_free()
 
 

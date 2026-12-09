@@ -41,6 +41,7 @@ func _ready() -> void:
 	add_child(boss)
 	# Posicoes independentes e editaveis pelo Lustosa no Inspector da sala.
 	boss.global_position = sala.get_node("Pontos/PosicaoBoss").global_position
+	boss.visual.enquadrar(sala.to_global(Vector2(26, 0)).x, sala.to_global(Vector2(1126, 0)).x)
 	var marcador_nucleo: Marker2D = sala.get_node("Pontos/PosicaoNucleo") as Marker2D
 	boss.get_node("Nucleo").global_position = marcador_nucleo.global_position
 	boss.derrotado.connect(_ao_derrotar_boss)
@@ -144,15 +145,18 @@ func _process(delta: float) -> void:
 	if encerrado or not is_instance_valid(boss):
 		status.text = "GUARDIAO 1 DERROTADO — PULO DUPLO LIBERADO"
 	elif queda_forcada:
-		status.text = "IMPACTO NO NUCLEO! RETORNE A BASE"
+		status.text = "%s | IMPACTO NO NUCLEO! RETORNE A BASE" % boss.nome_exibicao
 	elif boss.estado == GuardiaoBoss1.Estado.EXPOSTO:
-		status.text = "ESCUDO ABERTO | %.1f s | ATAQUE O CORPO!" % maxf(0.0, boss.temporizador)
+		status.text = "%s | ESCUDO ABERTO | %.1f s | ATAQUE O CORPO!" % [boss.nome_exibicao, maxf(0.0, boss.temporizador)]
 	else:
-		status.text = "GUARDIAO 1 | FASE %d | NUCLEO %d/%d (W + J)" % [
+		status.text = "%s | FASE %d | NUCLEO %d/%d (W + J)" % [
+			boss.nome_exibicao,
 			boss.fase_atual,
 			boss.golpes_nucleo_para_abrir - boss.golpes_nucleo_restantes,
 			boss.golpes_nucleo_para_abrir
 		]
+		if not boss.mensagem.is_empty():
+			status.text += " | " + boss.mensagem
 
 
 func _physics_process(delta: float) -> void:
@@ -215,6 +219,7 @@ func _criar_torreta(posicao: Vector2, primeiro_tiro: float) -> void:
 	# Torretas exclusivas desta luta mantem o alcance e a cadencia originais.
 	torre.intervalo_ataque = 1.2
 	torre.set("alcance_disparo", 520.0)
+	torre.set("cena_projetil", preload("res://cenas/bosses/projetil_torreta_boss_1.tscn"))
 	add_child(torre)
 	torre.tempo_ate_ataque = primeiro_tiro
 	torretas_fase_2.append(torre)
@@ -228,7 +233,7 @@ func _pausar_torretas(pausar: bool) -> void:
 
 func _limpar_projeteis_torretas() -> void:
 	for filho in get_children():
-		if filho is Area2D and filho.scene_file_path == "res://cenas/inimigos/projetil_corrompido.tscn":
+		if filho is Area2D and filho.scene_file_path == "res://cenas/bosses/projetil_torreta_boss_1.tscn":
 			filho.queue_free()
 
 

@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/efeitos/efeito_cura.gd" id="1_cura"]
+[ext_resource type="Shader" path="res://scripts/efeitos/brilho_cura.gdshader" id="2_brilho"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cura"]
+resource_local_to_scene = true
+shader = ExtResource("2_brilho")
+
+[node name="EfeitoCura" type="Node2D"]
+texture_filter = 1
+script = ExtResource("1_cura")
+
+[node name="Brilho" type="Sprite2D" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_cura")

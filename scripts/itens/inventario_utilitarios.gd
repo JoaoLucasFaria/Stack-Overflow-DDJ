@@ -23,7 +23,7 @@ const DESCRICOES: Dictionary = {
  &"restore_point": "Cura 40% do HP maximo ao coletar.",
  &"system_restore": "Ao morrer, revive com 50% de HP, 3 segundos invulneravel e sem atacar. Unico por run.",
  &"patch_reroll": "Na recompensa de Exception Handler, sorteie outras tres opcoes.",
- &"fast_travel": "No BUILD, teleporte para um BREAKPOINT descoberto; consumido ao viajar.",
+ &"fast_travel": "Clique em TELEPORTE para viajar até um BREAKPOINT descoberto. Consumido ao viajar.",
  &"patch_refactor": "No BUILD, substitua um Patch por um dos tres sorteados no nivel 1."
 }
 
