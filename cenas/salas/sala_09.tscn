@@ -1,6 +1,7 @@
-[gd_scene load_steps=11 format=3 uid="uid://cu6vac67xjkk1"]
+[gd_scene load_steps=18 format=3 uid="uid://cu6vac67xjkk1"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
+[ext_resource type="PackedScene" uid="uid://culwc25asd38g" path="res://cenas/Trap.tscn" id="2_7e66r"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="9_spawn"]
 
 [sub_resource type="RectangleShape2D" id="shape_1"]
@@ -21,14 +22,47 @@ size = Vector2(514, 48)
 [sub_resource type="RectangleShape2D" id="shape_6"]
 size = Vector2(514, 48)
 
-[sub_resource type="RectangleShape2D" id="shape_7"]
-size = Vector2(205, 13)
+[sub_resource type="RectangleShape2D" id="shape_cauda_base"]
+size = Vector2(110, 120)
 
-[sub_resource type="RectangleShape2D" id="shape_8"]
-size = Vector2(175, 13)
+[sub_resource type="RectangleShape2D" id="shape_cauda_meio"]
+size = Vector2(125, 135)
+
+[sub_resource type="RectangleShape2D" id="shape_pescoco"]
+size = Vector2(145, 130)
+
+[sub_resource type="RectangleShape2D" id="shape_corpo_arco"]
+size = Vector2(310, 115)
+
+[sub_resource type="RectangleShape2D" id="shape_cabeca_sup"]
+size = Vector2(215, 95)
+
+[sub_resource type="RectangleShape2D" id="shape_garganta"]
+size = Vector2(65, 75)
+
+[sub_resource type="RectangleShape2D" id="shape_mandibula_inf"]
+size = Vector2(180, 45)
+
+[sub_resource type="RectangleShape2D" id="shape_plat_boca_dir"]
+size = Vector2(135, 13)
 
 [node name="sala_09" instance=ExtResource("1_base")]
 mascara_saidas = 9
+
+[node name="TrapLateral" parent="Fundo" index="0" instance=ExtResource("2_7e66r")]
+position = Vector2(802, 314)
+shoot_interval = 1.4
+atraso_primeiro_disparo = 0.7
+
+[node name="TrapLateral2" parent="Fundo" index="1" instance=ExtResource("2_7e66r")]
+position = Vector2(803, 236)
+shoot_interval = 1.4
+atraso_primeiro_disparo = 0.7
+
+[node name="TrapLateral3" parent="Fundo" index="2" instance=ExtResource("2_7e66r")]
+position = Vector2(808, 290)
+shoot_interval = 1.4
+atraso_primeiro_disparo = 0.7
 
 [node name="ParedeEsqAcima" type="StaticBody2D" parent="Contorno" index="0"]
 
@@ -106,30 +140,107 @@ offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="PatamarEsquerdo" type="StaticBody2D" parent="Plataformas" index="0"]
-position = Vector2(155, 486)
+[node name="CaudaCobraBase" type="StaticBody2D" parent="Contorno" index="6"]
+position = Vector2(180, 480)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PatamarEsquerdo" index="0"]
-position = Vector2(102.5, 6.5)
-shape = SubResource("shape_7")
-one_way_collision = true
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/CaudaCobraBase" index="0"]
+position = Vector2(55, 60)
+shape = SubResource("shape_cauda_base")
 
-[node name="Visual" type="ColorRect" parent="Plataformas/PatamarEsquerdo" index="1"]
-offset_right = 205.0
-offset_bottom = 13.0
+[node name="Visual" type="ColorRect" parent="Contorno/CaudaCobraBase" index="1"]
+offset_right = 110.0
+offset_bottom = 120.0
 mouse_filter = 2
-color = Color(0.31, 0.64, 0.73, 1)
+color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="PatamarDireito" type="StaticBody2D" parent="Plataformas" index="1"]
-position = Vector2(749, 433)
+[node name="CaudaCobraMeio" type="StaticBody2D" parent="Contorno" index="7"]
+position = Vector2(245, 365)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PatamarDireito" index="0"]
-position = Vector2(87.5, 6.5)
-shape = SubResource("shape_8")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/CaudaCobraMeio" index="0"]
+position = Vector2(62.5, 67.5)
+shape = SubResource("shape_cauda_meio")
+
+[node name="Visual" type="ColorRect" parent="Contorno/CaudaCobraMeio" index="1"]
+offset_right = 125.0
+offset_bottom = 135.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="PescocoCobra" type="StaticBody2D" parent="Contorno" index="8"]
+position = Vector2(325, 265)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/PescocoCobra" index="0"]
+position = Vector2(72.5, 65)
+shape = SubResource("shape_pescoco")
+
+[node name="Visual" type="ColorRect" parent="Contorno/PescocoCobra" index="1"]
+offset_right = 145.0
+offset_bottom = 130.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="CorpoCobraArco" type="StaticBody2D" parent="Contorno" index="9"]
+position = Vector2(455, 225)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/CorpoCobraArco" index="0"]
+position = Vector2(155, 57.5)
+shape = SubResource("shape_corpo_arco")
+
+[node name="Visual" type="ColorRect" parent="Contorno/CorpoCobraArco" index="1"]
+offset_right = 310.0
+offset_bottom = 115.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="CabecaCobraSup" type="StaticBody2D" parent="Contorno" index="10"]
+position = Vector2(760, 175)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/CabecaCobraSup" index="0"]
+position = Vector2(107.5, 47.5)
+shape = SubResource("shape_cabeca_sup")
+
+[node name="Visual" type="ColorRect" parent="Contorno/CabecaCobraSup" index="1"]
+offset_right = 215.0
+offset_bottom = 95.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="GargantaCobra" type="StaticBody2D" parent="Contorno" index="11"]
+position = Vector2(750, 270)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/GargantaCobra" index="0"]
+position = Vector2(32.5, 37.5)
+shape = SubResource("shape_garganta")
+
+[node name="Visual" type="ColorRect" parent="Contorno/GargantaCobra" index="1"]
+offset_right = 65.0
+offset_bottom = 75.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="MandibulaInfCobra" type="StaticBody2D" parent="Contorno" index="12"]
+position = Vector2(775, 345)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/MandibulaInfCobra" index="0"]
+position = Vector2(90, 22.5)
+shape = SubResource("shape_mandibula_inf")
+
+[node name="Visual" type="ColorRect" parent="Contorno/MandibulaInfCobra" index="1"]
+offset_right = 180.0
+offset_bottom = 45.0
+mouse_filter = 2
+color = Color(0.235, 0.325, 0.405, 1)
+
+[node name="DegrauBocaDir" type="StaticBody2D" parent="Plataformas" index="0"]
+position = Vector2(975, 465)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/DegrauBocaDir" index="0"]
+position = Vector2(67.5, 6.5)
+shape = SubResource("shape_plat_boca_dir")
 one_way_collision = true
 
-[node name="Visual" type="ColorRect" parent="Plataformas/PatamarDireito" index="1"]
-offset_right = 175.0
+[node name="Visual" type="ColorRect" parent="Plataformas/DegrauBocaDir" index="1"]
+offset_right = 135.0
 offset_bottom = 13.0
 mouse_filter = 2
 color = Color(0.31, 0.64, 0.73, 1)
@@ -149,25 +260,102 @@ offset_bottom = 605.0
 mouse_filter = 2
 color = Color(0.28, 0.76, 0.71, 1)
 
+[node name="OlhoCobra" type="ColorRect" parent="Decoracao" index="2"]
+offset_left = 865.0
+offset_top = 198.0
+offset_right = 905.0
+offset_bottom = 222.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="PupilaCobra" type="ColorRect" parent="Decoracao" index="3"]
+offset_left = 885.0
+offset_top = 202.0
+offset_right = 895.0
+offset_bottom = 218.0
+mouse_filter = 2
+color = Color(0.07, 0.13, 0.18, 1)
+
+[node name="PresaSupFrente" type="ColorRect" parent="Decoracao" index="4"]
+offset_left = 945.0
+offset_top = 270.0
+offset_right = 965.0
+offset_bottom = 308.0
+mouse_filter = 2
+color = Color(0.75, 0.92, 0.96, 1)
+
+[node name="PresaSupTras" type="ColorRect" parent="Decoracao" index="5"]
+offset_left = 910.0
+offset_top = 270.0
+offset_right = 926.0
+offset_bottom = 298.0
+mouse_filter = 2
+color = Color(0.75, 0.92, 0.96, 1)
+
+[node name="PresaInfFrente" type="ColorRect" parent="Decoracao" index="6"]
+offset_left = 930.0
+offset_top = 318.0
+offset_right = 948.0
+offset_bottom = 345.0
+mouse_filter = 2
+color = Color(0.75, 0.92, 0.96, 1)
+
+[node name="EscamaDorso1" type="ColorRect" parent="Decoracao" index="7"]
+offset_left = 485.0
+offset_top = 225.0
+offset_right = 545.0
+offset_bottom = 233.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 0.65)
+
+[node name="EscamaDorso2" type="ColorRect" parent="Decoracao" index="8"]
+offset_left = 580.0
+offset_top = 225.0
+offset_right = 640.0
+offset_bottom = 233.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 0.65)
+
+[node name="EscamaDorso3" type="ColorRect" parent="Decoracao" index="9"]
+offset_left = 675.0
+offset_top = 225.0
+offset_right = 735.0
+offset_bottom = 233.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 0.65)
+
+[node name="LinguaCobra" type="ColorRect" parent="Decoracao" index="10"]
+offset_left = 955.0
+offset_top = 326.0
+offset_right = 1025.0
+offset_bottom = 334.0
+mouse_filter = 2
+color = Color(0.88, 0.32, 0.38, 1)
+
 [node name="SpawnsInimigos" type="Node2D" parent="Conteudo" index="0"]
 
 [node name="Inimigo_1" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="0"]
-position = Vector2(365, 568)
+position = Vector2(115, 173)
 script = ExtResource("9_spawn")
 tipo_inimigo = "null_pointer"
 tipos_possiveis = 7
 
 [node name="Inimigo_2" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="1"]
-position = Vector2(838, 568)
+position = Vector2(580, 193)
 script = ExtResource("9_spawn")
-tipo_inimigo = "memory_leak"
+tipo_inimigo = "segmentation_fault"
 tipos_possiveis = 7
 
 [node name="Inimigo_3" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="2"]
-position = Vector2(888, 406)
+position = Vector2(430, 568)
 script = ExtResource("9_spawn")
 tipo_inimigo = "memory_leak"
 tipos_possiveis = 7
 
+[node name="Inimigo_4" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="3"]
+position = Vector2(780, 568)
+script = ExtResource("9_spawn")
+tipos_possiveis = 7
+
 [node name="SpawnCima" parent="Pontos" index="3"]
-position = Vector2(577, 510)
+position = Vector2(576, 510)
