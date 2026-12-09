@@ -304,5 +304,5 @@ position = Vector2(633, 542)
 position = Vector2(576, 80)
 
 [node name="BauSetorLeste" parent="." index="6" instance=ExtResource("3_l8vbs")]
-position = Vector2(784, 369)
+position = Vector2(785, 330)
 identificador = "sala_07_bau"

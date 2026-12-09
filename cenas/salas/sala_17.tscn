@@ -177,10 +177,10 @@ color = Color(0.4, 0.66, 0.74, 1)
 [node name="Decoracao" type="Node2D" parent="."]
 
 [node name="ZonaMortal" type="ColorRect" parent="Decoracao"]
-offset_left = -21.0
-offset_top = 600.0
-offset_right = 1175.0
-offset_bottom = 648.0
+offset_left = -32.0
+offset_top = 601.0
+offset_right = 1164.0
+offset_bottom = 649.0
 mouse_filter = 2
 color = Color(0.52, 0.08, 0.18, 0.94)
 

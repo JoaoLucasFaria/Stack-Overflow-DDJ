@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://rahbjaj2m4qb"]
+[gd_scene load_steps=14 format=3 uid="uid://rahbjaj2m4qb"]
 
 [ext_resource type="Script" uid="uid://dv2jt8kcp8u5y" path="res://scripts/sala_matriz.gd" id="1_room"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="2_enemy"]
@@ -19,8 +19,20 @@ size = Vector2(1152, 26)
 [sub_resource type="RectangleShape2D" id="shape_Piso"]
 size = Vector2(1152, 48)
 
-[sub_resource type="RectangleShape2D" id="shape_IlhaDataCache"]
-size = Vector2(224, 20)
+[sub_resource type="RectangleShape2D" id="shape_PlatInfLonga"]
+size = Vector2(894, 22)
+
+[sub_resource type="RectangleShape2D" id="shape_ParedeCaixaDir"]
+size = Vector2(22, 312)
+
+[sub_resource type="RectangleShape2D" id="shape_TetoCaixa"]
+size = Vector2(682, 22)
+
+[sub_resource type="RectangleShape2D" id="shape_ParedeCaixaEsq"]
+size = Vector2(22, 187)
+
+[sub_resource type="RectangleShape2D" id="shape_PisoDataCache"]
+size = Vector2(500, 22)
 
 [node name="Sala22RamoCacheDuploPulo" type="Node2D"]
 script = ExtResource("1_room")
@@ -100,16 +112,68 @@ color = Color(0.235, 0.325, 0.405, 1)
 
 [node name="Plataformas" type="Node2D" parent="."]
 
-[node name="IlhaDataCache" type="StaticBody2D" parent="Plataformas"]
-position = Vector2(464, 298)
+[node name="PlatInferiorLonga" type="StaticBody2D" parent="Plataformas"]
+position = Vector2(26, 435)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/IlhaDataCache"]
-position = Vector2(112, 10)
-shape = SubResource("shape_IlhaDataCache")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PlatInferiorLonga"]
+position = Vector2(447, 11)
+shape = SubResource("shape_PlatInfLonga")
 
-[node name="Visual" type="ColorRect" parent="Plataformas/IlhaDataCache"]
-offset_right = 224.0
-offset_bottom = 20.0
+[node name="Visual" type="ColorRect" parent="Plataformas/PlatInferiorLonga"]
+offset_right = 894.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="ParedeCaixaDir" type="StaticBody2D" parent="Plataformas"]
+position = Vector2(920, 145)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/ParedeCaixaDir"]
+position = Vector2(11, 156)
+shape = SubResource("shape_ParedeCaixaDir")
+
+[node name="Visual" type="ColorRect" parent="Plataformas/ParedeCaixaDir"]
+offset_right = 22.0
+offset_bottom = 312.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="TetoCaixa" type="StaticBody2D" parent="Plataformas"]
+position = Vector2(260, 145)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/TetoCaixa"]
+position = Vector2(341, 11)
+shape = SubResource("shape_TetoCaixa")
+
+[node name="Visual" type="ColorRect" parent="Plataformas/TetoCaixa"]
+offset_right = 682.0
+offset_bottom = 22.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="ParedeCaixaEsq" type="StaticBody2D" parent="Plataformas"]
+position = Vector2(260, 145)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/ParedeCaixaEsq"]
+position = Vector2(11, 93.5)
+shape = SubResource("shape_ParedeCaixaEsq")
+
+[node name="Visual" type="ColorRect" parent="Plataformas/ParedeCaixaEsq"]
+offset_right = 22.0
+offset_bottom = 187.0
+mouse_filter = 2
+color = Color(0.28, 0.76, 0.71, 1)
+
+[node name="PisoDataCache" type="StaticBody2D" parent="Plataformas"]
+position = Vector2(260, 310)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PisoDataCache"]
+position = Vector2(250, 11)
+shape = SubResource("shape_PisoDataCache")
+
+[node name="Visual" type="ColorRect" parent="Plataformas/PisoDataCache"]
+offset_right = 500.0
+offset_bottom = 22.0
 mouse_filter = 2
 color = Color(0.28, 0.76, 0.71, 1)
 
@@ -119,34 +183,27 @@ color = Color(0.28, 0.76, 0.71, 1)
 
 [node name="SpawnsInimigos" type="Node2D" parent="Conteudo"]
 
-[node name="Inimigo_1" type="Marker2D" parent="Conteudo/SpawnsInimigos"]
-position = Vector2(320, 568)
+[node name="Inimigo_Inferior" type="Marker2D" parent="Conteudo/SpawnsInimigos"]
+position = Vector2(576, 568)
 script = ExtResource("2_enemy")
 tipos_possiveis = 7
 chance_novo_inimigo_percentual = 20
 
-[node name="Inimigo_4" type="Marker2D" parent="Conteudo/SpawnsInimigos"]
-position = Vector2(453, 541)
-script = ExtResource("2_enemy")
-tipos_possiveis = 7
-chance_novo_inimigo_percentual = 20
-
-[node name="Inimigo_2" type="Marker2D" parent="Conteudo/SpawnsInimigos"]
-position = Vector2(815, 568)
+[node name="Inimigo_Meio" type="Marker2D" parent="Conteudo/SpawnsInimigos"]
+position = Vector2(576, 403)
 script = ExtResource("2_enemy")
 tipo_inimigo = "memory_leak"
 tipos_possiveis = 7
 chance_novo_inimigo_percentual = 20
 
-[node name="Inimigo_3" type="Marker2D" parent="Conteudo/SpawnsInimigos"]
-position = Vector2(944, 562)
+[node name="Inimigo_Superior" type="Marker2D" parent="Conteudo/SpawnsInimigos"]
+position = Vector2(576, 113)
 script = ExtResource("2_enemy")
-tipo_inimigo = "memory_leak"
 tipos_possiveis = 7
 chance_novo_inimigo_percentual = 20
 
 [node name="DataCache" parent="Conteudo" instance=ExtResource("3_cache")]
-position = Vector2(576, 283)
+position = Vector2(560, 295)
 identificador = "ramo_duplo_pulo"
 requer_pulo_duplo = true
 
@@ -165,4 +222,4 @@ position = Vector2(1015, 540)
 position = Vector2(576, 540)
 
 [node name="SpawnBaixo" type="Marker2D" parent="Pontos"]
-position = Vector2(576, 115)
+position = Vector2(576, 85)
