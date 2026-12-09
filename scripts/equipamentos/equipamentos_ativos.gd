@@ -257,7 +257,7 @@ func iniciar_coleta(drop: Area2D) -> void:
 
 func _atualizar_painel_coleta() -> void:
     if is_instance_valid(hud_coleta):
-        hud_coleta.call("mostrar_item", NOMES.get(item_pendente, ""), EFEITOS.get(item_pendente, ""), DESCRICOES.get(item_pendente, ""), nome_slot(0), nome_slot(1), slot_para_substituir, IconesEquipamentos.obter(item_pendente))
+        hud_coleta.call("mostrar_item", NOMES.get(item_pendente, ""), EFEITOS.get(item_pendente, ""), nome_slot(0), nome_slot(1), slot_para_substituir, IconesEquipamentos.obter(item_pendente))
 
 
 func confirmar_coleta() -> void:
