@@ -1,7 +1,7 @@
 [gd_resource type="SpriteFrames" load_steps=21 format=3 uid="uid://t8j8ha0ow8dt"]
 
-[ext_resource type="Texture2D" uid="uid://w6es1h3610qf" path="res://assets/jogador/broken_code.png" id="1_atlas"]
-[ext_resource type="Texture2D" uid="uid://dnx4ilc5yggp5" path="res://assets/jogador/broken_code_restore.png" id="2_restore"]
+[ext_resource type="Texture2D" uid="uid://dxif3c7wrldj8" path="res://assets/jogador/broken_code.png" id="1_atlas"]
+[ext_resource type="Texture2D" uid="uid://0r6l8fvdqhin" path="res://assets/jogador/broken_code_restore.png" id="2_restore"]
 
 [sub_resource type="AtlasTexture" id="Atlas_4"]
 atlas = ExtResource("1_atlas")
