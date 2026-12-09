@@ -200,4 +200,4 @@ position = Vector2(576, 85)
 
 [node name="DataCache" parent="." index="6" instance=ExtResource("3_l8vbs")]
 position = Vector2(960, 495)
-identificador = "sala_04_bau"   
+identificador = "sala_04_bau"
