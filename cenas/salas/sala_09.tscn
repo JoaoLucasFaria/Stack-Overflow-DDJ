@@ -50,17 +50,12 @@ size = Vector2(135, 13)
 mascara_saidas = 9
 
 [node name="TrapLateral" parent="Fundo" index="0" instance=ExtResource("2_7e66r")]
-position = Vector2(802, 314)
+position = Vector2(797, 306)
 shoot_interval = 1.4
 atraso_primeiro_disparo = 0.7
 
 [node name="TrapLateral2" parent="Fundo" index="1" instance=ExtResource("2_7e66r")]
-position = Vector2(803, 236)
-shoot_interval = 1.4
-atraso_primeiro_disparo = 0.7
-
-[node name="TrapLateral3" parent="Fundo" index="2" instance=ExtResource("2_7e66r")]
-position = Vector2(808, 290)
+position = Vector2(797, 256)
 shoot_interval = 1.4
 atraso_primeiro_disparo = 0.7
 

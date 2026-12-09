@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://dxh51noa7bx43"]
+[gd_scene load_steps=14 format=3 uid="uid://dxh51noa7bx43"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="9_spawn"]
@@ -382,5 +382,4 @@ tipos_possiveis = 7
 [node name="Inimigo_4" type="Marker2D" parent="Conteudo/SpawnsInimigos" index="3"]
 position = Vector2(735, 343)
 script = ExtResource("9_spawn")
-tipo_inimigo = "syntax_error"
 tipos_possiveis = 7

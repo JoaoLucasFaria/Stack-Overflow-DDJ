@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://d21e74mv3cwyh"]
+[gd_scene load_steps=10 format=3 uid="uid://d21e74mv3cwyh"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
 
@@ -18,10 +18,13 @@ size = Vector2(1152, 26)
 size = Vector2(1152, 48)
 
 [sub_resource type="RectangleShape2D" id="shape_6"]
-size = Vector2(423, 24)
+size = Vector2(431, 24)
 
 [sub_resource type="RectangleShape2D" id="shape_7"]
 size = Vector2(125, 15)
+
+[sub_resource type="RectangleShape2D" id="shape_barreira"]
+size = Vector2(20, 206)
 
 [node name="sala_altar_final" instance=ExtResource("1_base")]
 mascara_saidas = 1
@@ -89,21 +92,33 @@ offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.28, 0.57, 0.53, 1)
 
+[node name="ComportaGrapple" type="StaticBody2D" parent="Contorno" index="5"]
+position = Vector2(675, 26)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/ComportaGrapple" index="0"]
+position = Vector2(10, 103)
+shape = SubResource("shape_barreira")
+
+[node name="Visual" type="ColorRect" parent="Contorno/ComportaGrapple" index="1"]
+offset_right = 20.0
+offset_bottom = 206.0
+mouse_filter = 2
+
 [node name="PlataformaFinal" type="StaticBody2D" parent="Plataformas" index="0"]
 position = Vector2(695, 207)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PlataformaFinal" index="0"]
-position = Vector2(211.5, 12)
+position = Vector2(215.5, 12)
 shape = SubResource("shape_6")
 
 [node name="Visual" type="ColorRect" parent="Plataformas/PlataformaFinal" index="1"]
-offset_right = 423.0
+offset_right = 431.0
 offset_bottom = 24.0
 mouse_filter = 2
 color = Color(0.28, 0.57, 0.53, 1)
 
 [node name="PassarelaAproximacao" type="StaticBody2D" parent="Plataformas" index="1"]
-position = Vector2(470, 510)
+position = Vector2(470, 444)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plataformas/PassarelaAproximacao" index="0"]
 position = Vector2(62.5, 7.5)
@@ -156,10 +171,13 @@ mouse_filter = 2
 color = Color(0.4, 0.82, 0.72, 1)
 
 [node name="AncoraGrapple" type="Marker2D" parent="Pontos" index="5"]
-position = Vector2(640, 355)
+position = Vector2(640, 160)
 
 [node name="DestinoGrapple" type="Marker2D" parent="Pontos" index="6"]
-position = Vector2(743, 145)
+position = Vector2(743, 165)
 
 [node name="Altar" type="Marker2D" parent="Pontos" index="7"]
 position = Vector2(1032, 165)
+
+[node name="PassagemGrapple" type="Marker2D" parent="Pontos" index="8"]
+position = Vector2(625, 158)

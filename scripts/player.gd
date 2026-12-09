@@ -70,6 +70,7 @@ var plataformas_ignoradas_descida: Array[Dictionary] = []
 ## Progressão desta partida; o Main concede as habilidades pelos chefes.
 var pulo_duplo_liberado: bool = false
 var grapple_liberado: bool = false
+var grapple_em_curso := false
 
 @onready var dash_component: DashComponent = $DashComponent
 @onready var visual = $Visual
@@ -114,7 +115,7 @@ func usando_recovery_flask() -> bool:
 
 
 func iniciar_recovery_flask() -> bool:
-	if usando_recovery_flask() or cargas_recovery_flask <= 0 or vida_atual <= 0 or vida_atual >= vida_maxima:
+	if grapple_em_curso or usando_recovery_flask() or cargas_recovery_flask <= 0 or vida_atual <= 0 or vida_atual >= vida_maxima:
 		return false
 	if not can_process() or not is_physics_processing() or dash_component.esta_dashing:
 		return false
@@ -181,6 +182,10 @@ func _physics_process(delta: float) -> void:
 	1.0, 1.0, 1.0,
 	0.45 if tempo_iframes > 0.0 else 1.0
 )
+
+	if grapple_em_curso:
+		dash_component.atualizar(delta, false, direcao_olhar, false)
+		return
 
 	# Durante o knockback, o jogador não controla o movimento.
 	if tempo_knockback > 0.0:

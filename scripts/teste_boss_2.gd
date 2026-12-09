@@ -1,6 +1,7 @@
 extends Node2D
 
 ## Arena de testes isolada: F6 nesta cena, sem alterar Main e a matriz.
+const VisualSala = preload("res://scripts/salas/visual_especial.gd")
 const CENA_JOGADOR: PackedScene = preload("res://cenas/player.tscn")
 const CENA_WOODBREAKER: PackedScene = preload("res://cenas/bosses/woodbreaker.tscn")
 
@@ -32,23 +33,20 @@ func _ready() -> void:
 	boss.derrotado.connect(_ao_derrotar)
 	boss.vida_alterada.connect(_atualizar_barra)
 	boss.impacto.connect(_sacudir_camera)
+	boss.fase_alterada.connect($AmbienteEspecial.definir_fase)
 	_criar_hud()
 	_atualizar_barra(boss.vida_atual, boss.vida_maxima)
 
 
 func _criar_cenario() -> void:
-	var fundo: ColorRect = ColorRect.new()
-	fundo.size = Vector2(1152.0, 648.0)
-	fundo.color = Color(0.075, 0.09, 0.13)
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fundo)
-	_criar_bloco("Piso", Vector2(0, 600), Vector2(1152, 48), Color(0.31, 0.36, 0.46))
-	_criar_bloco("Teto", Vector2(0, 0), Vector2(1152, 26), Color(0.22, 0.29, 0.33))
-	_criar_bloco("ParedeEsquerda", Vector2(0, 0), Vector2(26, 648), Color(0.22, 0.29, 0.33))
-	_criar_bloco("ParedeDireita", Vector2(1126, 0), Vector2(26, 648), Color(0.22, 0.29, 0.33))
+	VisualSala.criar_fundo(self, "boss2", 2)
+	_criar_bloco("Piso", Vector2(0, 600), Vector2(1152, 48), 3)
+	_criar_bloco("Teto", Vector2(0, 0), Vector2(1152, 26), 2)
+	_criar_bloco("ParedeEsquerda", Vector2(0, 0), Vector2(26, 648), 1)
+	_criar_bloco("ParedeDireita", Vector2(1126, 0), Vector2(26, 648), 1)
 
 
-func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -> void:
+func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, perfil: int) -> void:
 	var bloco: StaticBody2D = StaticBody2D.new()
 	bloco.name = nome
 	bloco.position = inicio
@@ -61,11 +59,7 @@ func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -
 	colisao.position = tamanho * 0.5
 	colisao.shape = forma
 	bloco.add_child(colisao)
-	var visual: ColorRect = ColorRect.new()
-	visual.size = tamanho
-	visual.color = cor
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bloco.add_child(visual)
+	VisualSala.superficie(bloco, Vector2.ZERO, tamanho, 2, perfil)
 
 
 func _criar_camera() -> void:
@@ -90,7 +84,7 @@ func _criar_hud() -> void:
 	barra.show_percentage = false
 	camada.add_child(barra)
 	info = Label.new()
-	info.position = Vector2(20.0, 83.0)
+	info.position = Vector2(190.0, 83.0)
 	info.add_theme_font_size_override("font_size", 16)
 	camada.add_child(info)
 
@@ -133,6 +127,7 @@ func _sacudir_camera(intensidade: float) -> void:
 
 func _ao_derrotar(_identificador: int) -> void:
 	venceu = true
+	$AmbienteEspecial.definir_fase(1)
 	if is_instance_valid(jogador):
 		jogador.desbloquear_dash()
 

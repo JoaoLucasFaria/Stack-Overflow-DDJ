@@ -12,8 +12,8 @@ var _coletado: bool = false
 var _item: StringName = &""
 var _esperando_soltar_f: bool = false
 @onready var _mensagem: Label = $Mensagem
-@onready var _corpo_visual: ColorRect = $Visual
-@onready var _icone: Label = $Icone
+var _flutuacao: Tween
+@onready var _corpo_visual: Sprite2D = $Visual
 @onready var _recompensa: Sprite2D = $Recompensa
 @onready var _mensagem_topo_original: float = _mensagem.offset_top
 @onready var _mensagem_base_original: float = _mensagem.offset_bottom
@@ -85,15 +85,20 @@ func _saiu(corpo: Node2D) -> void:
 
 func _atualizar_visual() -> void:
  _recompensa.texture = IconesUtilitarios.obter(_item) if _aberto and not _coletado else null
- _recompensa.visible = _recompensa.texture != null
+ var mostrar_recompensa := _recompensa.texture != null
+ if mostrar_recompensa != _recompensa.visible:
+  _recompensa.visible = mostrar_recompensa
+  if _flutuacao != null:
+   _flutuacao.kill()
+  _recompensa.position.y = -70
+  if mostrar_recompensa:
+   _flutuacao = create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+   _flutuacao.tween_property(_recompensa, "position:y", -74.0, 0.65)
+   _flutuacao.tween_property(_recompensa, "position:y", -70.0, 0.65)
  var deslocamento: float = -42.0 if _recompensa.visible else 0.0
  _mensagem.offset_top = _mensagem_topo_original + deslocamento
  _mensagem.offset_bottom = _mensagem_base_original + deslocamento
- if _corpo_visual != null:
-  _corpo_visual.color = Color(0.25, 0.35, 0.39) if _coletado else (Color(0.22, 0.77, 0.59) if _aberto else Color(0.94, 0.70, 0.22))
- if _icone != null:
-  _icone.visible = is_instance_valid(_jogador) and not _coletado and not _recompensa.visible
-  _icone.text = "[VAZIO]" if _coletado else ("[ITEM]" if _aberto else "<DATA>")
+ _corpo_visual.frame = 2 if _coletado else (1 if _aberto else 0)
  if _mensagem == null:
   return
  _mensagem.visible = is_instance_valid(_jogador) and not _coletado

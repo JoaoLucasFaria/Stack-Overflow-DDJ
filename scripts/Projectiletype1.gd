@@ -1,4 +1,4 @@
-extends Area2D
+extends CharacterBody2D
 
 @export var speed: float = 300.0
 @export var dano: int = 2
@@ -10,23 +10,24 @@ var tempo_restante: float = 0.0
 
 func _ready() -> void:
 	tempo_restante = tempo_de_vida
-	body_entered.connect(_on_body_entered)
 
 
 func set_direction(new_direction: Vector2) -> void:
 	if not new_direction.is_zero_approx():
 		direction = new_direction.normalized()
+	$Sprite2D.rotation = direction.angle()
 
 
 func _physics_process(delta: float) -> void:
-	global_position += direction * speed * delta
+	var deslocamento := direction * speed * minf(delta, tempo_restante)
+	var impacto := move_and_collide(deslocamento, false, 0.08, true)
+	if impacto != null:
+		var alvo := impacto.get_collider()
+		if alvo != null and alvo.has_method("receber_dano"):
+			alvo.call("receber_dano", dano)
+		queue_free()
+		return
+
 	tempo_restante -= delta
 	if tempo_restante <= 0.0:
-		queue_free()
-
-
-func _on_body_entered(body: Node2D) -> void:
-	if body.has_method("receber_dano"):
-		body.call("receber_dano", dano)
-		# Mesmo que o dash bloqueie o dano, o projétil é consumido ao atingir.
 		queue_free()

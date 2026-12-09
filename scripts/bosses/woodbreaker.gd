@@ -61,6 +61,9 @@ var ameacas: Array[Area2D] = []
 
 var _idade_visual: float = 0.0
 var _passo_visual: float = 0.0
+var _investida_visual: float = 0.0
+var _caminhando_visual := false
+var _duracao_recuperacao_visual := 1.0
 var _impacto_ondas_visual: float = 0.0
 var _overclock_visual: float = 0.0
 var _golpe_baixo_visual: bool = false
@@ -136,7 +139,11 @@ func _physics_process(delta: float) -> void:
 		tempo_contato = 0.65
 
 	var deslocamento: float = absf(global_position.x - x_anterior)
-	_passo_visual = _passo_visual + deslocamento if deslocamento > 0.01 else 0.0
+	_caminhando_visual = estado == Estado.PERSEGUINDO and deslocamento > 0.01
+	if _caminhando_visual:
+		_passo_visual = fposmod(_passo_visual + deslocamento, ARTE.DISTANCIA_CICLO)
+	elif estado == Estado.EXECUTANDO and ataque_atual == Ataque.INVESTIDA:
+		_investida_visual = fposmod(_investida_visual + deslocamento, ARTE.DISTANCIA_INVESTIDA)
 	_atualizar_visual()
 	queue_redraw()
 
@@ -152,6 +159,7 @@ func _cancelar_ataque_para_interrupcao() -> void:
 	tempo_area_golpe = 0.0
 	_impacto_ondas_visual = 0.0
 	_bateu_parede_visual = false
+	_caminhando_visual = false
 	estado = Estado.PERSEGUINDO
 	temporizador = 0.0
 	global_position.y = linha_do_chao
@@ -204,6 +212,7 @@ func _executar_ataque() -> void:
 			texto_estado = "ONDAS DE CHOQUE!"
 		Ataque.INVESTIDA:
 			estado = Estado.EXECUTANDO
+			_investida_visual = 0.0
 			temporizador = 1.45 if fase_atual == 1 else 1.7
 			texto_estado = "INVESTIDA PESADA!"
 		Ataque.COMBO:
@@ -309,6 +318,7 @@ func _iniciar_recuperacao(duracao_personalizada: float = -1.0) -> void:
 	estado = Estado.RECUPERANDO
 	global_position.y = linha_do_chao
 	temporizador = duracao_personalizada if duracao_personalizada > 0.0 else (tempo_recuperacao_fase_1 if fase_atual == 1 else tempo_recuperacao_fase_2)
+	_duracao_recuperacao_visual = temporizador
 	if not texto_estado.begins_with("ATORDOADO"):
 		texto_estado = "RECUPERANDO... ATAQUE AGORA!"
 
@@ -334,6 +344,7 @@ func _ao_derrota() -> void:
 	ameacas.clear()
 	var derrota = DERROTA_VISUAL.new()
 	derrota.lado = direcao
+	derrota.fase_dois = fase_atual == 2
 	get_parent().add_child(derrota)
 	derrota.global_position = Vector2(global_position.x, linha_do_chao)
 	visual.hide()
@@ -344,55 +355,59 @@ func _atualizar_visual() -> void:
 	if visual == null:
 		return
 	var pose: int = _pose_visual()
-	var respirar: float = 1.0
-	if pose in [ARTE.Pose.OCIOSO, ARTE.Pose.RECUPERACAO]:
-		respirar += sin(_idade_visual * (7.0 if pose == ARTE.Pose.RECUPERACAO else 4.0)) * 0.012
-	elif pose in [ARTE.Pose.CORRER, ARTE.Pose.DIGITAR, ARTE.Pose.DIGITAR_ESQUERDA, ARTE.Pose.DIGITAR_DIREITA]:
-		respirar += sin(_idade_visual * 23.0) * 0.012
 	var cor := Color.WHITE
 	if tempo_flash > 0.0 and interrupcao_restante <= 0.0:
 		cor = Color(1.36, 0.91, 1.13)
 	elif fase_atual == 2:
 		cor = Color(1.11, 0.96, 1.10)
-	visual.call("posar", pose, direcao, respirar, cor, fase_atual == 2)
+	visual.call("posar", pose, direcao, cor, fase_atual == 2)
 	rotulo.text = "WOODBREAKER | %d/%d HP | FASE %d" % [vida_atual, vida_maxima, fase_atual]
 
 
 func _pose_visual() -> int:
 	if interrupcao_restante > 0.0:
 		return ARTE.Pose.RECUPERACAO
-	if tempo_area_golpe > 0.10:
-		return ARTE.Pose.GOLPE_BAIXO if _golpe_baixo_visual else ARTE.Pose.GOLPE
+	if tempo_area_golpe > 0.0:
+		if tempo_area_golpe >= 0.13:
+			return ARTE.Pose.GOLPE_BAIXO if _golpe_baixo_visual else ARTE.Pose.GOLPE
+		return 60 if _golpe_baixo_visual else 41
 	if _impacto_ondas_visual > 0.0:
-		return ARTE.Pose.ATERRISSAR
+		return ARTE.Pose.ATERRISSAR if _impacto_ondas_visual >= 0.11 else 45
 	match estado:
 		Estado.PERSEGUINDO:
-			if _passo_visual <= 0.0:
-				return ARTE.Pose.OCIOSO
-			return [ARTE.Pose.PASSO_A, ARTE.Pose.OCIOSO, ARTE.Pose.PASSO_B, ARTE.Pose.OCIOSO][floori(_passo_visual / 12.0) % 4]
+			if _caminhando_visual:
+				return ARTE.CAMINHADA + mini(ARTE.QUADROS_CAMINHADA - 1, floori(_passo_visual * ARTE.QUADROS_CAMINHADA / ARTE.DISTANCIA_CICLO))
+			return ARTE.GUARDA + floori(_idade_visual * 6.0) % ARTE.QUADROS_GUARDA
 		Estado.AVISANDO:
 			var progresso: float = 1.0 - temporizador / duracao_aviso
 			match ataque_atual:
 				Ataque.MARRETADA, Ataque.COMBO:
-					return ARTE.Pose.ERGUER
+					return ARTE.amostrar(ARTE.PREPARAR_MARRETADA, progresso)
 				Ataque.SALTO_ESMAGADOR:
-					if progresso < 0.18:
-						return ARTE.Pose.AGACHAR
-					return ARTE.Pose.SUBIR if progresso < 0.52 else ARTE.Pose.DESCER
+					return ARTE.amostrar(ARTE.PREPARAR_SALTO, progresso)
 				Ataque.INVESTIDA:
-					return ARTE.Pose.PREPARAR_CORRIDA
+					return ARTE.amostrar(ARTE.PREPARAR_DASH, progresso)
 				Ataque.CHUVA_CODIGO:
-					var toque: int = floori(progresso * duracao_aviso * 12.0) % 4
-					return [ARTE.Pose.DIGITAR, ARTE.Pose.DIGITAR_ESQUERDA, ARTE.Pose.DIGITAR, ARTE.Pose.DIGITAR_DIREITA][toque]
+					return ARTE.amostrar(ARTE.DIGITACAO, progresso)
 		Estado.EXECUTANDO:
 			match ataque_atual:
 				Ataque.INVESTIDA:
-					return ARTE.Pose.CORRER if floori(_passo_visual / 37.0) % 2 == 0 else ARTE.Pose.PREPARAR_CORRIDA
+					return ARTE.amostrar(ARTE.INVESTIDA, _investida_visual / ARTE.DISTANCIA_INVESTIDA)
 				Ataque.COMBO:
-					return ARTE.Pose.ERGUER if temporizador < 0.24 else ARTE.Pose.RECUPERACAO
+					return ARTE.amostrar([61, 39, ARTE.Pose.ERGUER, 40], 1.0 - temporizador / (0.62 if fase_atual == 1 else 0.48))
+				Ataque.SALTO_ESMAGADOR:
+					return 45 if temporizador > intervalo_entre_ondas * 0.5 else ARTE.Pose.AGACHAR
 		Estado.RECUPERANDO:
+			var progresso := 1.0 - temporizador / _duracao_recuperacao_visual
 			if _bateu_parede_visual:
-				return ARTE.Pose.PAREDE
+				return ARTE.amostrar(ARTE.RETORNO_PAREDE, progresso)
+			if ataque_atual == Ataque.SALTO_ESMAGADOR:
+				return ARTE.amostrar(ARTE.RETORNO_SALTO, progresso)
+			if ataque_atual == Ataque.INVESTIDA:
+				return ARTE.amostrar(ARTE.RETORNO_INVESTIDA, progresso)
+			if ataque_atual == Ataque.CHUVA_CODIGO and progresso < 0.2:
+				return 59
+			return ARTE.amostrar(ARTE.RECUPERACAO, progresso)
 	return ARTE.Pose.RECUPERACAO
 
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://c8sok3wowr216"]
+[gd_scene load_steps=12 format=3 uid="uid://c8sok3wowr216"]
 
 [ext_resource type="Script" uid="uid://cop8cbrhkpj3y" path="res://scripts/salas/sala_poco_17.gd" id="1_room"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="2_4vmie"]
@@ -23,9 +23,6 @@ size = Vector2(37, 424)
 
 [sub_resource type="RectangleShape2D" id="shape_PisoEsquerdo"]
 size = Vector2(256, 23)
-
-[sub_resource type="RectangleShape2D" id="shape_PisoDireito"]
-size = Vector2(256, 48)
 
 [sub_resource type="RectangleShape2D" id="shape_PatamarLargada"]
 size = Vector2(122, 13)
@@ -144,19 +141,6 @@ shape = SubResource("shape_PisoEsquerdo")
 offset_top = -55.0
 offset_right = 256.0
 offset_bottom = -28.0
-mouse_filter = 2
-color = Color(0.235, 0.325, 0.405, 1)
-
-[node name="PisoDireito" type="StaticBody2D" parent="Contorno"]
-position = Vector2(896, 600)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Contorno/PisoDireito"]
-position = Vector2(128, 24)
-shape = SubResource("shape_PisoDireito")
-
-[node name="Visual" type="ColorRect" parent="Contorno/PisoDireito"]
-offset_right = 256.0
-offset_bottom = 48.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 

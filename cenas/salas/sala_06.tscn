@@ -231,20 +231,17 @@ tipo_inimigo = "segmentation_fault"
 tipos_possiveis = 7
 
 [node name="TrapEsqAlta" parent="Conteudo" index="1" instance=ExtResource("4_trap")]
-position = Vector2(26, 165)
+position = Vector2(8, 167)
 
 [node name="TrapEsqBaixa" parent="Conteudo" index="2" instance=ExtResource("4_trap")]
-position = Vector2(26, 375)
+position = Vector2(10, 375)
+shoot_interval = 1.9
 
-[node name="TrapBlocoEsq" parent="Conteudo" index="3" instance=ExtResource("4_trap")]
-position = Vector2(230, 265)
+[node name="TrapBlocoEsq2" parent="Conteudo" index="3" instance=ExtResource("4_trap")]
+position = Vector2(1150, 128)
 scale = Vector2(-1, 1)
 projectile_direction = Vector2(-1, 0)
-
-[node name="TrapBlocoEsq2" parent="Conteudo" index="4" instance=ExtResource("4_trap")]
-position = Vector2(1171, 123)
-scale = Vector2(-1, 1)
-projectile_direction = Vector2(-1, 0)
+shoot_interval = 1.7
 
 [node name="SpawnBaixo" parent="Pontos" index="4"]
 position = Vector2(576, 75)

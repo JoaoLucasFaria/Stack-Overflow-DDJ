@@ -90,7 +90,7 @@ func _physics_process(delta: float) -> void:
     _indicar_drop(null if get_tree().paused else _drop_mais_proximo())
     for tipo in recargas.keys():
         recargas[tipo] = maxf(0.0, float(recargas[tipo]) - delta)
-    if jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
+    if jogador.grapple_em_curso or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
         return
     if Input.is_action_just_pressed("usar_item_1"):
         usar_slot(0)
@@ -144,7 +144,7 @@ func equipar(item_id: StringName) -> String:
 func usar_slot(indice: int) -> void:
     if indice < 0 or indice >= slots.size() or coleta_aberta or get_node("/root/Documentation").bloqueando():
         return
-    if not is_instance_valid(jogador) or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
+    if not is_instance_valid(jogador) or jogador.grapple_em_curso or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
         return
     if jogador.usando_recovery_flask():
         return
@@ -257,7 +257,8 @@ func iniciar_coleta(drop: Area2D) -> void:
 
 func _atualizar_painel_coleta() -> void:
     if is_instance_valid(hud_coleta):
-        hud_coleta.call("mostrar_item", NOMES.get(item_pendente, ""), EFEITOS.get(item_pendente, ""), nome_slot(0), nome_slot(1), slot_para_substituir, IconesEquipamentos.obter(item_pendente))
+        var nomes_slots: Array[String] = [nome_slot(0), nome_slot(1)]
+        hud_coleta.call("mostrar_item", NOMES.get(item_pendente, ""), EFEITOS.get(item_pendente, ""), item_pendente, slots, nomes_slots, slot_para_substituir, IconesEquipamentos.obter(item_pendente))
 
 
 func confirmar_coleta() -> void:

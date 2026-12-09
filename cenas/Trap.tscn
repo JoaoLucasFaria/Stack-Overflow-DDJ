@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://culwc25asd38g"]
+[gd_scene load_steps=4 format=3 uid="uid://culwc25asd38g"]
 
 [ext_resource type="Script" uid="uid://dclow6qar32um" path="res://scripts/trap.gd" id="1_28qan"]
+[ext_resource type="Texture2D" uid="uid://bqbny882hbvai" path="res://assets/salas/dispositivos/trap.png" id="2_trap"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7fys3"]
 size = Vector2(56.25, 56.2816)
@@ -12,15 +13,14 @@ script = ExtResource("1_28qan")
 position = Vector2(27.875, 27.8592)
 shape = SubResource("RectangleShape2D_7fys3")
 
-[node name="ColorRect" type="ColorRect" parent="."]
-custom_minimum_size = Vector2(32, 32)
-offset_right = 56.0
-offset_bottom = 56.0
-color = Color(0, 0, 0, 1)
-metadata/_edit_use_anchors_ = true
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+position = Vector2(28, 28)
+texture = ExtResource("2_trap")
+hframes = 3
 
 [node name="Marker2D" type="Marker2D" parent="."]
-position = Vector2(28, 21)
+position = Vector2(56, 28)
 
 [node name="Timer" type="Timer" parent="."]
 wait_time = 1.7

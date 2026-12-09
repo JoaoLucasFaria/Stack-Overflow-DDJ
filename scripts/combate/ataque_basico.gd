@@ -45,7 +45,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _atacar() -> void:
-	if not is_instance_valid(jogador) or jogador.vida_atual <= 0 or jogador.dash_component.esta_dashing or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
+	if not is_instance_valid(jogador) or jogador.vida_atual <= 0 or jogador.grapple_em_curso or jogador.dash_component.esta_dashing or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
 		return
 	if jogador.usando_recovery_flask():
 		return

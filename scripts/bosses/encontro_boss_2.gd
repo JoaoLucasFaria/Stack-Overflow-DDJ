@@ -44,6 +44,9 @@ func _ready() -> void:
 	boss.global_position = Vector2(posicao.global_position.x, boss.linha_do_chao)
 	boss.derrotado.connect(_ao_derrotar_boss)
 	boss.vida_alterada.connect(_atualizar_barra)
+	var ambiente := sala.get_node_or_null("AmbienteEspecial")
+	if ambiente != null:
+		boss.fase_alterada.connect(ambiente.definir_fase)
 	boss.impacto.connect(_sacudir_camera)
 	_criar_hud()
 	_atualizar_barra(boss.vida_atual, boss.vida_maxima)
@@ -106,6 +109,9 @@ func _ao_derrotar_boss(identificador: int) -> void:
 	if encerrado:
 		return
 	encerrado = true
+	var ambiente := sala.get_node_or_null("AmbienteEspecial")
+	if ambiente != null:
+		ambiente.definir_fase(1)
 	# A SalaMatriz abre as portas e reativa as plataformas de saida.
 	# O Main concede o dash; o encontro nao duplica a recompensa.
 	derrotado.emit(identificador)
