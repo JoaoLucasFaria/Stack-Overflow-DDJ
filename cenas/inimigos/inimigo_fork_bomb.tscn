@@ -1,36 +1,38 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=5 format=3 uid="uid://c3usoss12k65s"]
 
-[ext_resource type="Script" path="res://scripts/inimigos/fork_bomb.gd" id="1"]
+[ext_resource type="Script" uid="uid://brk5fobkqnxi3" path="res://scripts/inimigos/fork_bomb.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://n82rx7mqs20v" path="res://assets/inimigos/fork_bomb.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://lryhoa4a66iu" path="res://scripts/inimigos/visual_inimigo.gd" id="3_visual"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
-size = Vector2(40, 32)
+size = Vector2(40, 52)
 
 [node name="ForkBomb" type="CharacterBody2D"]
 collision_layer = 2
 script = ExtResource("1")
 vida_maxima = 5
-dano = 1
+item_id = &"fork_bomb"
 nome_visivel = "Fork Bomb"
 velocidade = 0.0
-item_id = &"fork_bomb"
-chance_drop_percentual = 35
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 10)
 shape = SubResource("shape")
 
-[node name="Visual" type="ColorRect" parent="."]
-offset_left = -20.0
-offset_top = -16.0
-offset_right = 20.0
-offset_bottom = 16.0
-mouse_filter = 2
-color = Color(0.62, 0.26, 0.88, 1)
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("2_sprite")
+offset = Vector2(0, 16.0769)
+hframes = 6
+script = ExtResource("3_visual")
+cor_dados = Color(1, 0.27, 0.47, 1)
 
 [node name="Nome" type="Label" parent="."]
 offset_left = -95.0
-offset_top = -44.0
+offset_top = 55.0
 offset_right = 95.0
-offset_bottom = -20.0
+offset_bottom = 75.0
 theme_override_font_sizes/font_size = 12
 text = "Fork Bomb"
 horizontal_alignment = 1

@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=2 format=3 uid="uid://di5r4ir38u1o2"]
 
-[ext_resource type="Script" path="res://scripts/bosses/onda_choque_woodbreaker.gd" id="1_onda"]
+[ext_resource type="Script" uid="uid://b1ir2p1oyj3po" path="res://scripts/bosses/onda_choque_woodbreaker.gd" id="1_onda"]
 
 [node name="OndaChoqueWoodbreaker" type="Area2D"]
 script = ExtResource("1_onda")

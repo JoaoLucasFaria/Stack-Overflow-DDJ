@@ -3,6 +3,8 @@ extends Area2D
 ## Corrente de lentidao nao solida: pode ser atravessada, nao causa dano.
 ## Camada 2 permite que o ataque basico a destrua com 1 golpe.
 ## Mascara 1 detecta somente o jogador; os inimigos nunca colidem com ela.
+const ELO: Texture2D = preload("res://assets/inimigos/elo_deadlock.png")
+
 @export_range(0.1, 1.0, 0.05) var fator_velocidade_jogador: float = 0.45
 @export var duracao_efeito_apos_sair: float = 0.16
 var vida_atual: int = 1
@@ -15,6 +17,7 @@ func _ready() -> void:
 	collision_mask = 1
 	monitoring = true
 	monitorable = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_to_group("barreiras_deadlock")
 
 
@@ -30,12 +33,6 @@ func configurar(a: Vector2, b: Vector2, duracao: float) -> void:
 	forma.size = tamanho
 	colisao.shape = forma
 	add_child(colisao)
-	var visual: ColorRect = ColorRect.new()
-	visual.position = -tamanho * 0.5
-	visual.size = tamanho
-	visual.color = Color(1.0, 0.58, 0.13, 0.32)
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(visual)
 	queue_redraw()
 
 
@@ -59,10 +56,20 @@ func _physics_process(delta: float) -> void:
 			corpo.aplicar_lentidao_deadlock(fator_velocidade_jogador, duracao_efeito_apos_sair)
 
 
+static func desenhar_corrente(alvo: CanvasItem, a: Vector2, b: Vector2, cor: Color) -> void:
+	var segmento: Vector2 = b - a
+	var extensao: float = segmento.length()
+	if extensao < 1.0:
+		return
+	alvo.draw_set_transform((a + b) * 0.5, segmento.angle())
+	var quantidade: int = maxi(1, ceili(extensao / 10.0))
+	var passo: float = extensao / quantidade
+	for indice in quantidade:
+		var x: float = -extensao * 0.5 + indice * passo
+		var altura: float = 10.0 if indice % 2 == 0 else 6.0
+		alvo.draw_texture_rect(ELO, Rect2(x, -altura * 0.5, passo, altura), false, cor)
+	alvo.draw_set_transform(Vector2.ZERO)
+
+
 func _draw() -> void:
-	var inicio: float = -comprimento * 0.5
-	var fim: float = comprimento * 0.5
-	draw_line(Vector2(inicio, 0), Vector2(fim, 0), Color(1.0, 0.78, 0.28, 0.62), 2.0)
-	for i in range(0, int(comprimento), 16):
-		var x: float = inicio + float(i)
-		draw_arc(Vector2(x, 0), 5.0, 0.0, TAU, 8, Color(1.0, 0.84, 0.48, 0.48), 1.5)
+	desenhar_corrente(self, Vector2(-comprimento * 0.5, 0), Vector2(comprimento * 0.5, 0), Color(1, 1, 1, 0.87))

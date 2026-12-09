@@ -5,6 +5,8 @@ extends BossBase
 ## Ataques pesados, telegráficos, para ser enfrentado COM pulo duplo e SEM dash.
 const CENA_ONDA: PackedScene = preload("res://cenas/bosses/onda_choque_woodbreaker.tscn")
 const CENA_FRAGMENTO: PackedScene = preload("res://cenas/bosses/fragmento_codigo_woodbreaker.tscn")
+const ARTE = preload("res://scripts/bosses/visual_woodbreaker.gd")
+const DERROTA_VISUAL = preload("res://scripts/bosses/derrota_visual_woodbreaker.gd")
 
 enum Estado { PERSEGUINDO, AVISANDO, EXECUTANDO, RECUPERANDO }
 enum Ataque { MARRETADA, SALTO_ESMAGADOR, INVESTIDA, COMBO, CHUVA_CODIGO }
@@ -57,8 +59,15 @@ var texto_estado: String = "APROXIMANDO..."
 var ultima_area_golpe: Rect2 = Rect2()
 var ameacas: Array[Area2D] = []
 
-@onready var visual: ColorRect = $Visual
-@onready var martelo: Node2D = $Martelo
+var _idade_visual: float = 0.0
+var _passo_visual: float = 0.0
+var _impacto_ondas_visual: float = 0.0
+var _overclock_visual: float = 0.0
+var _golpe_baixo_visual: bool = false
+var _indice_combo_visual: int = 0
+var _bateu_parede_visual: bool = false
+
+@onready var visual: Sprite2D = $Visual
 @onready var rotulo: Label = $Rotulo
 @onready var area_dano_contato: Area2D = $AreaDanoContato
 
@@ -78,8 +87,14 @@ func _physics_process(delta: float) -> void:
 	if jogador.vida_atual <= 0:
 		return
 	if _processar_interrupcao(delta):
+		_atualizar_visual()
+		queue_redraw()
 		return
 	delta = _tempo_com_lentidao(delta)
+	_idade_visual += delta
+	_impacto_ondas_visual = maxf(0.0, _impacto_ondas_visual - delta)
+	_overclock_visual = maxf(0.0, _overclock_visual - delta)
+	var x_anterior: float = global_position.x
 
 	temporizador -= delta
 	tempo_contato = maxf(0.0, tempo_contato - delta)
@@ -120,6 +135,8 @@ func _physics_process(delta: float) -> void:
 		jogador.receber_dano(dano_contato, global_position)
 		tempo_contato = 0.65
 
+	var deslocamento: float = absf(global_position.x - x_anterior)
+	_passo_visual = _passo_visual + deslocamento if deslocamento > 0.01 else 0.0
 	_atualizar_visual()
 	queue_redraw()
 
@@ -132,13 +149,21 @@ func _cancelar_ataque_para_interrupcao() -> void:
 	ameacas.clear()
 	golpes_restantes = 0
 	ondas_restantes = 0
+	tempo_area_golpe = 0.0
+	_impacto_ondas_visual = 0.0
+	_bateu_parede_visual = false
 	estado = Estado.PERSEGUINDO
 	temporizador = 0.0
 	global_position.y = linha_do_chao
 	texto_estado = "INTERRUPT() - 1s SEM ATAQUE"
+	_atualizar_visual()
+	queue_redraw()
 
 
 func _preparar_ataque() -> void:
+	_bateu_parede_visual = false
+	_golpe_baixo_visual = false
+	_indice_combo_visual = 0
 	# Rotacao previsível no protótipo: permite testar todos os cinco golpes.
 	ataque_atual = indice_ataque % 5
 	indice_ataque += 1
@@ -209,6 +234,7 @@ func _processar_ataque_longo(delta: float) -> void:
 			global_position.x = clampf(global_position.x, limite_esquerdo, limite_direito)
 			_causar_dano_em_area(Rect2(global_position + Vector2(-60.0, -145.0), Vector2(120.0, 145.0)), dano_golpe)
 			if acertou_parede:
+				_bateu_parede_visual = true
 				impacto.emit(12.0)
 				texto_estado = "ATORDOADO NA PAREDE!"
 				_iniciar_recuperacao(tempo_recuperacao_parede)
@@ -225,6 +251,8 @@ func _processar_ataque_longo(delta: float) -> void:
 
 
 func _martelada() -> void:
+	_golpe_baixo_visual = ataque_atual == Ataque.COMBO and _indice_combo_visual % 2 == 1
+	_indice_combo_visual += 1
 	var centro_x: float = global_position.x + float(direcao) * 126.0
 	var area: Rect2 = Rect2(Vector2(centro_x - 80.0, linha_do_chao - 105.0), Vector2(160.0, 105.0))
 	ultima_area_golpe = area
@@ -242,6 +270,7 @@ func _causar_dano_em_area(area: Rect2, dano: int) -> void:
 
 
 func _lancar_ondas() -> void:
+	_impacto_ondas_visual = 0.20
 	for lado in [-1, 1]:
 		var onda: Area2D = CENA_ONDA.instantiate() as Area2D
 		get_parent().add_child(onda)
@@ -286,10 +315,15 @@ func _iniciar_recuperacao(duracao_personalizada: float = -1.0) -> void:
 
 func _ao_receber_dano(_quantidade: int) -> void:
 	tempo_flash = 0.12
+	_atualizar_visual()
+	queue_redraw()
 
 
 func _ao_segunda_fase() -> void:
+	_overclock_visual = 0.45
 	texto_estado = "FASE 2: OVERCLOCK!"
+	_atualizar_visual()
+	queue_redraw()
 	impacto.emit(13.0)
 
 
@@ -298,29 +332,127 @@ func _ao_derrota() -> void:
 		if is_instance_valid(perigo):
 			perigo.queue_free()
 	ameacas.clear()
+	var derrota = DERROTA_VISUAL.new()
+	derrota.lado = direcao
+	get_parent().add_child(derrota)
+	derrota.global_position = Vector2(global_position.x, linha_do_chao)
+	visual.hide()
 	impacto.emit(8.0)
 
 
 func _atualizar_visual() -> void:
 	if visual == null:
 		return
-	visual.color = Color(0.98, 0.48, 0.32) if tempo_flash > 0.0 else (Color(0.67, 0.30, 0.25) if fase_atual == 2 else Color(0.44, 0.35, 0.41))
-	martelo.scale.x = float(direcao)
+	var pose: int = _pose_visual()
+	var respirar: float = 1.0
+	if pose in [ARTE.Pose.OCIOSO, ARTE.Pose.RECUPERACAO]:
+		respirar += sin(_idade_visual * (7.0 if pose == ARTE.Pose.RECUPERACAO else 4.0)) * 0.012
+	elif pose in [ARTE.Pose.CORRER, ARTE.Pose.DIGITAR, ARTE.Pose.DIGITAR_ESQUERDA, ARTE.Pose.DIGITAR_DIREITA]:
+		respirar += sin(_idade_visual * 23.0) * 0.012
+	var cor := Color.WHITE
+	if tempo_flash > 0.0 and interrupcao_restante <= 0.0:
+		cor = Color(1.36, 0.91, 1.13)
+	elif fase_atual == 2:
+		cor = Color(1.11, 0.96, 1.10)
+	visual.call("posar", pose, direcao, respirar, cor, fase_atual == 2)
 	rotulo.text = "WOODBREAKER | %d/%d HP | FASE %d" % [vida_atual, vida_maxima, fase_atual]
 
 
+func _pose_visual() -> int:
+	if interrupcao_restante > 0.0:
+		return ARTE.Pose.RECUPERACAO
+	if tempo_area_golpe > 0.10:
+		return ARTE.Pose.GOLPE_BAIXO if _golpe_baixo_visual else ARTE.Pose.GOLPE
+	if _impacto_ondas_visual > 0.0:
+		return ARTE.Pose.ATERRISSAR
+	match estado:
+		Estado.PERSEGUINDO:
+			if _passo_visual <= 0.0:
+				return ARTE.Pose.OCIOSO
+			return [ARTE.Pose.PASSO_A, ARTE.Pose.OCIOSO, ARTE.Pose.PASSO_B, ARTE.Pose.OCIOSO][floori(_passo_visual / 12.0) % 4]
+		Estado.AVISANDO:
+			var progresso: float = 1.0 - temporizador / duracao_aviso
+			match ataque_atual:
+				Ataque.MARRETADA, Ataque.COMBO:
+					return ARTE.Pose.ERGUER
+				Ataque.SALTO_ESMAGADOR:
+					if progresso < 0.18:
+						return ARTE.Pose.AGACHAR
+					return ARTE.Pose.SUBIR if progresso < 0.52 else ARTE.Pose.DESCER
+				Ataque.INVESTIDA:
+					return ARTE.Pose.PREPARAR_CORRIDA
+				Ataque.CHUVA_CODIGO:
+					var toque: int = floori(progresso * duracao_aviso * 12.0) % 4
+					return [ARTE.Pose.DIGITAR, ARTE.Pose.DIGITAR_ESQUERDA, ARTE.Pose.DIGITAR, ARTE.Pose.DIGITAR_DIREITA][toque]
+		Estado.EXECUTANDO:
+			match ataque_atual:
+				Ataque.INVESTIDA:
+					return ARTE.Pose.CORRER if floori(_passo_visual / 37.0) % 2 == 0 else ARTE.Pose.PREPARAR_CORRIDA
+				Ataque.COMBO:
+					return ARTE.Pose.ERGUER if temporizador < 0.24 else ARTE.Pose.RECUPERACAO
+		Estado.RECUPERANDO:
+			if _bateu_parede_visual:
+				return ARTE.Pose.PAREDE
+	return ARTE.Pose.RECUPERACAO
+
+
 func _draw() -> void:
+	var no_chao: float = linha_do_chao - global_position.y
 	if estado == Estado.AVISANDO and ataque_atual != Ataque.CHUVA_CODIGO:
 		if ataque_atual == Ataque.MARRETADA or ataque_atual == Ataque.COMBO:
-			var x: float = 46.0 if direcao > 0 else -205.0
-			draw_rect(Rect2(x, -105.0, 160.0, 105.0), Color(1.0, 0.18, 0.13, 0.33), true)
+			var x: float = 46.0 if direcao > 0 else -206.0
+			_desenhar_aviso(Rect2(x, -105.0, 160.0, 105.0), Color("#ff3881"))
 		elif ataque_atual == Ataque.INVESTIDA:
 			var x: float = 60.0 if direcao > 0 else -460.0
-			draw_rect(Rect2(x, -88.0, 400.0, 88.0), Color(1.0, 0.18, 0.13, 0.22), true)
+			_desenhar_aviso(Rect2(x, -88.0, 400.0, 88.0), Color("#ff4943"))
 		elif ataque_atual == Ataque.SALTO_ESMAGADOR:
-			draw_rect(Rect2(-75.0, -12.0, 150.0, 12.0), Color(1.0, 0.68, 0.15, 0.8), true)
+			_desenhar_aviso(Rect2(-75.0, no_chao - 12.0, 150.0, 12.0), Color("#ffa648"))
 	if estado == Estado.EXECUTANDO and ataque_atual == Ataque.COMBO and temporizador < 0.24:
-		var x_combo: float = 46.0 if direcao > 0 else -205.0
-		draw_rect(Rect2(x_combo, -105.0, 160.0, 105.0), Color(1.0, 0.18, 0.13, 0.33), true)
+		var x_combo: float = 46.0 if direcao > 0 else -206.0
+		_desenhar_aviso(Rect2(x_combo, -105.0, 160.0, 105.0), Color("#ff3881"))
 	if tempo_area_golpe > 0.0:
-		draw_rect(Rect2(ultima_area_golpe.position - global_position, ultima_area_golpe.size), Color(1.0, 0.70, 0.18, 0.45), true)
+		_desenhar_arco()
+	if _impacto_ondas_visual > 0.0:
+		_fragmentos_visuais(Vector2(0, no_chao - 3), 70.0, 24.0, _impacto_ondas_visual / 0.20, 16)
+	if interrupcao_restante <= 0.0 and estado == Estado.EXECUTANDO and ataque_atual == Ataque.INVESTIDA:
+		_fragmentos_visuais(Vector2(-52 * direcao, -62), 35.0, 34.0, 0.70, 9)
+	if estado == Estado.AVISANDO and ataque_atual == Ataque.CHUVA_CODIGO:
+		_fragmentos_visuais(Vector2(45 * direcao, -93), 31.0, 32.0, 0.84, 11)
+	if tempo_flash > 0.0 or (estado == Estado.RECUPERANDO and _bateu_parede_visual):
+		_fragmentos_visuais(Vector2(0, -105), 61.0, 28.0, 0.60, 8)
+	if fase_atual == 2:
+		var flash: float = smoothstep(0.0, 0.45, _overclock_visual)
+		_fragmentos_visuais(Vector2(0, -100), 58.0 + flash * 16.0, 49.0, 0.30 + flash, 12)
+
+
+func _desenhar_aviso(area: Rect2, cor: Color) -> void:
+	var pulso: float = 0.70 + 0.30 * sin(_idade_visual * TAU * 4.0)
+	draw_rect(area, Color(cor, 0.09 + pulso * 0.13))
+	draw_rect(area, Color(cor, 0.46 + pulso * 0.32), false, 2.0)
+	for x in range(0, roundi(area.size.x), 20):
+		draw_rect(Rect2(area.position.x + x, area.end.y - 4, minf(8.0, area.size.x - x), 3), Color(cor, 0.80))
+
+
+func _desenhar_arco() -> void:
+	var fase: float = 1.0 - tempo_area_golpe / 0.22
+	var alfa: float = 1.0 - smoothstep(0.17, 1.0, fase)
+	var base: Rect2 = Rect2(ultima_area_golpe.position - global_position, ultima_area_golpe.size)
+	var pontos := PackedVector2Array()
+	for i in 16:
+		var t: float = float(i) / 15.0
+		var y: float = lerpf(base.position.y + 6, base.end.y - 7, t)
+		var x: float = 62.0 + sin(t * PI) * 133.0
+		pontos.append(Vector2(roundf(x) * direcao, roundf(y)))
+	draw_polyline(pontos, Color("#ff2eac", alfa * 0.63), 10.0)
+	draw_polyline(pontos, Color("#ff61cd", alfa), 5.0)
+	draw_polyline(pontos, Color("#fff0da", alfa), 2.0)
+	_fragmentos_visuais(Vector2(132 * direcao, -40), 66.0, 35.0, alfa, 11)
+
+
+func _fragmentos_visuais(centro: Vector2, largura: float, altura: float, alfa: float, quantidade: int) -> void:
+	var quadro: int = floori(_idade_visual * 21.0)
+	for i in quantidade:
+		var x: float = lerpf(-largura, largura, float(posmod(i * 31 + quadro * 3, 71)) / 70.0)
+		var y: float = -altura * float(posmod(i * 17 + quadro * 4, 53)) / 52.0
+		var cor := Color("#ff9652") if i % 3 == 0 else Color("#ff369d")
+		draw_rect(Rect2((centro + Vector2(x, y)).round(), Vector2(2 + i % 4, 2)), Color(cor, clampf(alfa, 0.0, 1.0)))

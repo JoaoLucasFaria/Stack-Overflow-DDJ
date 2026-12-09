@@ -73,6 +73,7 @@ var grapple_liberado: bool = false
 
 @onready var dash_component: DashComponent = $DashComponent
 @onready var visual = $Visual
+@onready var efeito_cura = $EfeitoCura
 
 
 func _ready() -> void:
@@ -88,7 +89,14 @@ func _ready() -> void:
 	add_child(utilitarios)
 	jumps_remaining = quantidade_pulos_disponiveis()
 	vida_alterada.emit(vida_atual, vida_maxima)
+	efeito_cura.configurar(visual, vida_atual)
+	vida_alterada.connect(efeito_cura.registrar_vida)
+	_sincronizar_vida_visual.call_deferred()
 	overflow_alterado.emit(overflow_atual, overflow_maximo)
+
+func _sincronizar_vida_visual() -> void:
+	# Arenas podem ajustar o HP inicial logo após instanciarem o jogador.
+	efeito_cura.configurar(visual, vida_atual)
 
 
 func _unhandled_key_input(evento: InputEvent) -> void:
@@ -515,6 +523,7 @@ func morrer() -> void:
 
 func preparar_para_nova_sala() -> void:
 	visual.limpar_estado()
+	efeito_cura.limpar()
 	## Mantém a vida e os desbloqueios. Reinicia apenas estados transitórios.
 	cancelar_recovery_flask()
 	_finalizar_descida()

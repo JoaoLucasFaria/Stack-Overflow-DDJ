@@ -13,7 +13,8 @@ const CENAS: Dictionary = {
     &"syntax_error": preload("res://cenas/equipamentos/ataque_syntax_error.tscn"),
     &"fork_bomb": preload("res://cenas/equipamentos/isca_fork.tscn"),
     &"race_condition": preload("res://cenas/equipamentos/mutex_lock.tscn"),
-    &"deadlock": preload("res://cenas/equipamentos/interrupt.tscn")
+    &"deadlock": preload("res://cenas/equipamentos/interrupt.tscn"),
+    &"out_of_bounds": preload("res://cenas/equipamentos/bounds_check.tscn")
 }
 const NOMES: Dictionary = {
     &"memory_leak": "Escudo Memory Leak",
@@ -22,7 +23,8 @@ const NOMES: Dictionary = {
     &"syntax_error": "Golpe Syntax Error",
     &"fork_bomb": "fork() - Processo Isca",
     &"race_condition": "mutex.lock() - Exclusao Mutua",
-    &"deadlock": "interrupt() - Interrupcao"
+    &"deadlock": "interrupt() - Interrupcao",
+    &"out_of_bounds": "bounds.check() - Violação de Limites"
 }
 const EFEITOS: Dictionary = {
     &"memory_leak": "Absorve uma instancia de dano e repele inimigos moveis proximos.",
@@ -31,7 +33,8 @@ const EFEITOS: Dictionary = {
     &"syntax_error": "Fortalece o alcance e o dano do proximo ataque basico.",
     &"fork_bomb": "Cria uma isca de 5s que distrai inimigos comuns proximos.",
     &"race_condition": "Congela inimigos comuns 1,2s; desacelera chefes brevemente.",
-    &"deadlock": "Cancela ataques por 1s, inclusive chefes; nao causa dano. Recarga 40s."
+    &"deadlock": "Cancela ataques por 1s, inclusive chefes; nao causa dano. Recarga 40s.",
+    &"out_of_bounds": "Cria uma região temporária. Inimigos que saírem de seus limites recebem 3 de dano. Cada inimigo pode ser afetado uma vez por ativação. Chefes dentro da região agem um pouco mais devagar."
 }
 ## Espaco reservado para descricoes narrativas, a definir pela equipe.
 const DESCRICOES: Dictionary = {
@@ -41,7 +44,8 @@ const DESCRICOES: Dictionary = {
     &"syntax_error": "Descricao narrativa: a definir.",
     &"fork_bomb": "Descricao narrativa: a definir.",
     &"race_condition": "Descricao narrativa: a definir.",
-    &"deadlock": "Descricao narrativa: a definir."
+    &"deadlock": "Descricao narrativa: a definir.",
+    &"out_of_bounds": "Define os limites de uma região de memória. Processos que ultrapassam esses limites sofrem uma falha de execução."
 }
 const CENA_HUD: PackedScene = preload("res://cenas/equipamentos/hud_equipamentos.tscn")
 const CENA_COLETA: PackedScene = preload("res://cenas/equipamentos/hud_coleta_item.tscn")
@@ -59,6 +63,7 @@ var hud_coleta: CanvasLayer
 var coleta_aberta: bool = false
 ## Evita abrir outra coleta no mesmo pressionamento de F usado para confirmar.
 var aguardar_soltar_f: bool = false
+var _drop_indicado: Area2D
 var drop_pendente: Area2D
 var item_pendente: StringName = &""
 
@@ -79,8 +84,10 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
     if aguardar_soltar_f and not Input.is_action_pressed("coletar_item"):
         aguardar_soltar_f = false
-    if coleta_aberta or not is_instance_valid(jogador) or jogador.vida_atual <= 0:
+    if coleta_aberta or not is_instance_valid(jogador) or jogador.vida_atual <= 0 or get_node("/root/Documentation").bloqueando():
+        _indicar_drop(null)
         return
+    _indicar_drop(null if get_tree().paused else _drop_mais_proximo())
     for tipo in recargas.keys():
         recargas[tipo] = maxf(0.0, float(recargas[tipo]) - delta)
     if jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
@@ -135,7 +142,7 @@ func equipar(item_id: StringName) -> String:
 
 
 func usar_slot(indice: int) -> void:
-    if indice < 0 or indice >= slots.size() or coleta_aberta:
+    if indice < 0 or indice >= slots.size() or coleta_aberta or get_node("/root/Documentation").bloqueando():
         return
     if not is_instance_valid(jogador) or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0:
         return
@@ -199,8 +206,14 @@ func limpar_efeitos_de_sala() -> void:
 
 
 func tentar_coletar_mais_proximo() -> void:
-    if coleta_aberta:
+    if coleta_aberta or get_node("/root/Documentation").bloqueando():
         return
+    var escolhido: Area2D = _drop_mais_proximo()
+    if escolhido != null:
+        iniciar_coleta(escolhido)
+
+
+func _drop_mais_proximo() -> Area2D:
     var centro: Vector2 = jogador.global_position + Vector2(20.0, 20.0)
     var escolhido: Area2D
     var distancia: float = 62.0
@@ -212,12 +225,21 @@ func tentar_coletar_mais_proximo() -> void:
         if nova_distancia < distancia:
             escolhido = drop
             distancia = nova_distancia
-    if escolhido != null:
-        iniciar_coleta(escolhido)
+    return escolhido
+
+
+func _indicar_drop(drop: Area2D) -> void:
+    if is_instance_valid(_drop_indicado) and _drop_indicado == drop:
+        return
+    if is_instance_valid(_drop_indicado):
+        _drop_indicado.get_node("Nome").hide()
+    _drop_indicado = drop
+    if is_instance_valid(drop):
+        drop.get_node("Nome").show()
 
 
 func iniciar_coleta(drop: Area2D) -> void:
-    if coleta_aberta or not is_instance_valid(drop):
+    if coleta_aberta or not is_instance_valid(drop) or get_node("/root/Documentation").bloqueando():
         return
     var tipo: StringName = StringName(drop.get("item_id"))
     if not CENAS.has(tipo):
@@ -226,6 +248,7 @@ func iniciar_coleta(drop: Area2D) -> void:
     item_pendente = tipo
     var primeiro_vazio: int = slots.find(&"")
     slot_para_substituir = primeiro_vazio if primeiro_vazio >= 0 else 0
+    _indicar_drop(null)
     coleta_aberta = true
     _atualizar_painel_coleta()
     hud_coleta.show()
@@ -234,7 +257,7 @@ func iniciar_coleta(drop: Area2D) -> void:
 
 func _atualizar_painel_coleta() -> void:
     if is_instance_valid(hud_coleta):
-        hud_coleta.call("mostrar_item", NOMES.get(item_pendente, ""), EFEITOS.get(item_pendente, ""), DESCRICOES.get(item_pendente, ""), nome_slot(0), nome_slot(1), slot_para_substituir)
+        hud_coleta.call("mostrar_item", NOMES.get(item_pendente, ""), EFEITOS.get(item_pendente, ""), nome_slot(0), nome_slot(1), slot_para_substituir, IconesEquipamentos.obter(item_pendente))
 
 
 func confirmar_coleta() -> void:
