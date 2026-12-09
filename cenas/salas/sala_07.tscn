@@ -293,12 +293,12 @@ tipo_inimigo = "memory_leak"
 tipos_possiveis = 7
 
 [node name="TrapOeste" parent="Conteudo" index="1" instance=ExtResource("4_trap")]
-position = Vector2(500, 540)
+position = Vector2(518, 544)
 scale = Vector2(-1, 1)
 projectile_direction = Vector2(-1, 0)
 
 [node name="TrapLeste" parent="Conteudo" index="2" instance=ExtResource("4_trap")]
-position = Vector2(652, 540)
+position = Vector2(633, 542)
 
 [node name="SpawnBaixo" parent="Pontos" index="4"]
 position = Vector2(576, 80)

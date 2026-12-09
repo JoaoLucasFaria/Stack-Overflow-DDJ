@@ -38,7 +38,7 @@ func _physics_process(delta: float) -> void:
 	_medindo_corrida = true
 	_correndo = jogador.is_on_floor() and absf(deslocamento) > delta
 	_correndo = _correndo and jogador.tempo_knockback <= 0.0 and not jogador.dash_component.esta_dashing
-	_correndo = _correndo and not jogador.esta_travado_por_overflow() and not jogador.usando_recovery_flask() and evento != &"grapple"
+	_correndo = _correndo and not jogador.esta_travado_por_overflow() and not jogador.usando_recovery_flask() and not jogador.grapple_em_curso
 	if _correndo:
 		_sentido_corrida = signf(deslocamento)
 		var quadros_por_pixel := _fps_corrida / maxf(jogador.SPEED, 1.0)
@@ -46,21 +46,21 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
+	if jogador.grapple_em_curso:
+		ataque.cancelar_apresentacao()
+		return
 	if jogador.usando_recovery_flask():
 		ataque.cancelar_apresentacao()
 		_atualizar_restore()
 		return
-	if evento == &"grapple" or jogador.dash_component.esta_dashing or jogador.tempo_knockback > 0.0 or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0 or jogador.vida_atual <= 0:
+	if jogador.dash_component.esta_dashing or jogador.tempo_knockback > 0.0 or jogador.esta_travado_por_overflow() or jogador.tempo_bloqueio_ataque > 0.0 or jogador.vida_atual <= 0:
 		ataque.cancelar_apresentacao()
 
 	var direcao: float = jogador.direcao_olhar
 	var proxima: StringName = &"idle"
 	if evento == &"double_jump" and (jogador.is_on_floor() or deslizando or jogador.dash_component.esta_dashing or ataque.apresentando_ataque()):
 		evento = &""
-	if evento == &"grapple":
-		proxima = evento
-		direcao = direcao_evento
-	elif jogador.dash_component.esta_dashing:
+	if jogador.dash_component.esta_dashing:
 		proxima = &"dash"
 		direcao = jogador.dash_component.direcao_dash
 	elif ataque.apresentando_ataque():
@@ -80,6 +80,30 @@ func _process(_delta: float) -> void:
 	flip_h = direcao < 0.0
 	if proxima != animation:
 		play(proxima)
+
+
+func posar_grapple(nome: StringName, progresso: float, lado: float) -> void:
+	flip_h = lado < 0.0
+	var total := sprite_frames.get_frame_count(nome)
+	_aplicar_quadro(nome, mini(total - 1, floori(progresso * total)))
+
+
+func posicao_emissor_grapple() -> Vector2:
+	var pulso := Vector2(39, -43)
+	match animation:
+		&"grapple_start": pulso.y += 4 - frame * 2
+		&"grapple_fire": pulso.y += [0, -1, 1][frame]
+		&"grapple_land":
+			pulso = [Vector2(39, -43), Vector2(25, -21), Vector2(25, -12), Vector2(19, -11)][frame]
+	if flip_h:
+		pulso.x *= -1
+	return to_global(pulso + offset_original)
+
+
+func encerrar_grapple() -> void:
+	evento = &""
+	_medindo_corrida = false
+	_correndo = false
 
 
 func _posar_ataque() -> void:

@@ -144,9 +144,6 @@ offset_bottom = -28.0
 mouse_filter = 2
 color = Color(0.235, 0.325, 0.405, 1)
 
-[node name="PisoDireito" type="StaticBody2D" parent="Contorno"]
-position = Vector2(896, 600)
-
 [node name="Plataformas" type="Node2D" parent="."]
 
 [node name="PatamarLargada" type="StaticBody2D" parent="Plataformas"]

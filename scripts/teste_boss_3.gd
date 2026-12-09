@@ -1,6 +1,7 @@
 extends Node2D
 
 ## Arena de teste do boss final: F6, sem alterar a campanha.
+const VisualSala = preload("res://scripts/salas/visual_especial.gd")
 const CENA_JOGADOR: PackedScene = preload("res://cenas/player.tscn")
 const CENA_STONEMAKER: PackedScene = preload("res://cenas/bosses/stonemaker.tscn")
 
@@ -41,25 +42,14 @@ func _ready() -> void:
 
 
 func _criar_cenario() -> void:
-	var fundo: ColorRect = ColorRect.new()
-	fundo.size = Vector2(1152.0, 648.0)
-	fundo.color = Color(0.060, 0.075, 0.13)
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fundo)
-	_criar_bloco("Piso", Vector2(0, 600), Vector2(1152, 48), Color(0.27, 0.32, 0.44))
-	_criar_bloco("Teto", Vector2(0, 0), Vector2(1152, 25), Color(0.22, 0.28, 0.37))
-	_criar_bloco("ParedeEsquerda", Vector2(0, 0), Vector2(26, 648), Color(0.22, 0.28, 0.37))
-	_criar_bloco("ParedeDireita", Vector2(1126, 0), Vector2(26, 648), Color(0.22, 0.28, 0.37))
-	for x in [150.0, 450.0, 750.0, 1050.0]:
-		var faixa: ColorRect = ColorRect.new()
-		faixa.position = Vector2(x, 27.0)
-		faixa.size = Vector2(4.0, 573.0)
-		faixa.color = Color(0.25, 0.38, 0.43, 0.15)
-		faixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(faixa)
+	VisualSala.criar_fundo(self, "boss3", 3)
+	_criar_bloco("Piso", Vector2(0, 600), Vector2(1152, 48), 3)
+	_criar_bloco("Teto", Vector2(0, 0), Vector2(1152, 25), 2)
+	_criar_bloco("ParedeEsquerda", Vector2(0, 0), Vector2(26, 648), 1)
+	_criar_bloco("ParedeDireita", Vector2(1126, 0), Vector2(26, 648), 1)
 
 
-func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -> void:
+func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, perfil: int) -> void:
 	var bloco: StaticBody2D = StaticBody2D.new()
 	bloco.name = nome
 	bloco.position = inicio
@@ -72,11 +62,7 @@ func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -
 	colisao.position = tamanho * 0.5
 	colisao.shape = forma
 	bloco.add_child(colisao)
-	var visual: ColorRect = ColorRect.new()
-	visual.size = tamanho
-	visual.color = cor
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bloco.add_child(visual)
+	VisualSala.superficie(bloco, Vector2.ZERO, tamanho, 3, perfil)
 
 
 func _criar_camera() -> void:
@@ -100,11 +86,11 @@ func _criar_hud() -> void:
 	barra.show_percentage = false
 	camada.add_child(barra)
 	info = Label.new()
-	info.position = Vector2(20.0, 76.0)
+	info.position = Vector2(190.0, 76.0)
 	info.add_theme_font_size_override("font_size", 16)
 	camada.add_child(info)
 	avisos = Label.new()
-	avisos.position = Vector2(20.0, 125.0)
+	avisos.position = Vector2(190.0, 158.0)
 	avisos.add_theme_font_size_override("font_size", 15)
 	avisos.text = "DASH CLASH: use Shift/X em direcao oposta a INVESTIDA na hora da colisao."
 	camada.add_child(avisos)

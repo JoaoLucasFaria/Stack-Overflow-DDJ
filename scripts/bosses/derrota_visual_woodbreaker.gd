@@ -4,6 +4,7 @@ const ARTE = preload("res://scripts/bosses/visual_woodbreaker.gd")
 const DURACAO: float = 0.85
 const FAIXA: int = 4
 var lado: int = 1
+var fase_dois: bool = false
 var _tempo: float = 0.0
 
 
@@ -22,7 +23,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var fase: float = _tempo / DURACAO
 	var dispersao: float = smoothstep(0.18, 1.0, fase)
-	var fonte: Vector2 = ARTE.QUADRO * Vector2(3, 3)
+	var fonte: Vector2 = ARTE.regiao(ARTE.Pose.DERROTA).position
+	var atlas: Texture2D = ARTE.OVERCLOCK if fase_dois else ARTE.ATLAS
 	var corte: int = floori(ARTE.QUADRO.y * dispersao)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(lado, 1))
 	for y in range(corte, int(ARTE.QUADRO.y), FAIXA):
@@ -30,7 +32,7 @@ func _draw() -> void:
 		var area := Rect2(fonte + Vector2(0, y), Vector2(ARTE.QUADRO.x, altura))
 		var desvio: float = roundf(sin(y * 1.7) * dispersao * 12.0)
 		var destino := Rect2((Vector2(desvio, y) - ARTE.PIVO) * ARTE.ESCALA, area.size * ARTE.ESCALA)
-		draw_texture_rect_region(ARTE.ATLAS, destino, area, Color(1.0, 0.9, 0.94, 1.0 - dispersao))
+		draw_texture_rect_region(atlas, destino, area, Color(1.0, 0.9, 0.94, 1.0 - dispersao))
 	draw_set_transform(Vector2.ZERO)
 	for i in 25:
 		var x: float = (i * 71) % 95 - 47

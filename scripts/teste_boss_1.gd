@@ -1,7 +1,8 @@
 extends Node2D
 
-## F6 nesta cena. O mundo principal permanece com seus bosses provisorios.
+## F6 nesta cena para executar o encontro isolado.
 ## Arena exclusivamente para testar Wall Slide/Wall Jump e o Boss 1.
+const VisualSala = preload("res://scripts/salas/visual_especial.gd")
 const CENA_JOGADOR: PackedScene = preload("res://cenas/player.tscn")
 const CENA_BOSS: PackedScene = preload("res://cenas/bosses/boss_1.tscn")
 const CENA_SEGFAULT: PackedScene = preload("res://cenas/inimigos/inimigo_segmentation_fault.tscn")
@@ -38,6 +39,9 @@ func _ready() -> void:
 	# A torreta principal fica grudada na face INTERNA da parede direita,
 	# elevada: nem um pulo simples nem golpes do chao alcancam o corpo.
 	boss.global_position = Vector2(1080, 555)
+	# O núcleo é filho do chefe. Reposicioná-lo entre os pilares evita
+	# que o deslocamento da estação o carregue para além da parede direita.
+	boss.nucleo.global_position.x = 508.0
 	boss.visual.enquadrar(26.0, 1126.0)
 	boss.derrotado.connect(_ao_derrotado)
 	boss.nucleo_atingido.connect(_ao_nucleo_atingido)
@@ -48,22 +52,18 @@ func _ready() -> void:
 
 
 func _criar_cenario() -> void:
-	var fundo: ColorRect = ColorRect.new()
-	fundo.size = Vector2(1152, 648)
-	fundo.color = Color(0.065, 0.105, 0.18)
-	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(fundo)
+	VisualSala.criar_fundo(self, "boss1", 1)
 
 	# Piso e limites da sala.
-	_criar_bloco("Piso", Vector2(0, 600), Vector2(1152, 48), Color(0.28, 0.4, 0.51))
-	_criar_bloco("ParedeEsquerda", Vector2(0, 0), Vector2(26, 648), Color(0.24, 0.33, 0.46))
-	_criar_bloco("ParedeDireita", Vector2(1126, 0), Vector2(26, 648), Color(0.24, 0.33, 0.46))
-	_criar_bloco("Teto", Vector2(0, 0), Vector2(1152, 26), Color(0.24, 0.33, 0.46))
+	_criar_bloco("Piso", Vector2(0, 600), Vector2(1152, 48), 3)
+	_criar_bloco("ParedeEsquerda", Vector2(0, 0), Vector2(26, 648), 1)
+	_criar_bloco("ParedeDireita", Vector2(1126, 0), Vector2(26, 648), 1)
+	_criar_bloco("Teto", Vector2(0, 0), Vector2(1152, 26), 2)
 
 	# Paredes chegam ao teto, sem plataformas superiores exploraveis.
 	# Abertura inferior (y=520 a 600) permite entrar pelo vao central.
-	_criar_bloco("PilarEsquerdo", Vector2(390, 26), Vector2(26, 494), Color(0.26, 0.55, 0.66))
-	_criar_bloco("PilarDireito", Vector2(600, 26), Vector2(26, 494), Color(0.26, 0.55, 0.66))
+	_criar_bloco("PilarEsquerdo", Vector2(390, 26), Vector2(26, 494), 1)
+	_criar_bloco("PilarDireito", Vector2(600, 26), Vector2(26, 494), 1)
 	# Espinhos do LADO DE FORA: forcam a subida pelo corredor central.
 	_criar_espinhos_externos("EspinhosEsquerda", Vector2(376, 26), false)
 	_criar_espinhos_externos("EspinhosDireita", Vector2(626, 26), true)
@@ -90,15 +90,7 @@ func _criar_espinhos_externos(nome: String, inicio: Vector2, face_direita: bool)
 	colisao.position = Vector2(7, 247)
 	colisao.shape = forma
 	espinhos.add_child(colisao)
-	# Triangulos visiveis na face externa do pilar.
-	for y in range(0, 494, 25):
-		var tri: Polygon2D = Polygon2D.new()
-		if face_direita:
-			tri.polygon = PackedVector2Array([Vector2(0, y), Vector2(14, y + 12), Vector2(0, y + 24)])
-		else:
-			tri.polygon = PackedVector2Array([Vector2(14, y), Vector2(0, y + 12), Vector2(14, y + 24)])
-		tri.color = Color(0.95, 0.2, 0.26)
-		espinhos.add_child(tri)
+	VisualSala.espinhos_do_poco(espinhos, int(forma.size.y), face_direita)
 	# Aplicamos uma repulsao continua, inclusive durante os i-frames:
 	# nao permite escalar a face externa aproveitando a invencibilidade.
 	espinhos.set_meta("impulso_x", 440.0 if face_direita else -440.0)
@@ -150,7 +142,7 @@ func _physics_process(delta: float) -> void:
 				jogador.tempo_trava_wall_jump = maxf(jogador.tempo_trava_wall_jump, 0.3)
 
 
-func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -> void:
+func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, perfil: int) -> void:
 	var bloco: StaticBody2D = StaticBody2D.new()
 	bloco.name = nome
 	bloco.position = inicio
@@ -163,11 +155,7 @@ func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -
 	colisao.position = tamanho * 0.5
 	colisao.shape = formato
 	bloco.add_child(colisao)
-	var visual: ColorRect = ColorRect.new()
-	visual.size = tamanho
-	visual.color = cor
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bloco.add_child(visual)
+	VisualSala.superficie(bloco, Vector2.ZERO, tamanho, 1, perfil)
 
 
 func _criar_hud() -> void:
@@ -187,7 +175,7 @@ func _criar_hud() -> void:
 	hud.add_child(barra)
 
 	info = Label.new()
-	info.position = Vector2(20, 81)
+	info.position = Vector2(190, 81)
 	info.add_theme_font_size_override("font_size", 16)
 	hud.add_child(info)
 

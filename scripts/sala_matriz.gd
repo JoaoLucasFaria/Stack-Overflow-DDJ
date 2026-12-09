@@ -29,6 +29,9 @@ const CENA_ENCONTRO_BOSS_1 = preload("res://scripts/bosses/encontro_boss_1.gd")
 const CENA_ENCONTRO_BOSS_2 = preload("res://scripts/bosses/encontro_boss_2.gd")
 const CENA_ENCONTRO_BOSS_3 = preload("res://scripts/bosses/encontro_boss_3.gd")
 const CENA_TERMINAL_APOS_BOSS: PackedScene = preload("res://cenas/descanso/terminal_breakpoint.tscn")
+const VISUAL_ESPECIAL = preload("res://scripts/salas/visual_especial.gd")
+const GRAPPLE_FINAL = preload("res://scripts/salas/grapple_final.gd")
+const AMBIENTACAO = preload("res://scripts/salas/visual_setor.gd")
 
 @export_category("Conexoes do modulo")
 @export_flags("Esquerda", "Direita", "Cima", "Baixo") var mascara_saidas: int = 0
@@ -64,6 +67,20 @@ func _ready() -> void:
 		push_error("Modelo de sala com saídas incompatíveis: %s. Tem %d, precisa %d." % [scene_file_path, mascara_saidas, mascara_necessaria])
 
 	var tipo: String = dados.get("tipo", "normal")
+	if tipo == "normal" and dados.has("setor_visual"):
+		AMBIENTACAO.aplicar(self, int(dados["setor_visual"]))
+	var setor := VISUAL_ESPECIAL.setor_da_sala(tipo, int(dados.get("setor_visual", 1)))
+	VISUAL_ESPECIAL.aplicar(self, tipo, setor, mascara_saidas)
+	if tipo == "final" and is_instance_valid(jogador):
+		var gancho := GRAPPLE_FINAL.new()
+		gancho.name = "GrappleFinal"
+		gancho.jogador = jogador
+		gancho.ancora = _marcador("AncoraGrapple")
+		gancho.destino = _marcador("DestinoGrapple")
+		gancho.passagem = _marcador("PassagemGrapple")
+		gancho.barreira = $Contorno/ComportaGrapple
+		gancho.travessia_concluida.connect(func() -> void: grapple_realizado = true)
+		add_child(gancho)
 	if tipo.begins_with("boss"):
 		var identificador: int = tipo.substr(4).to_int()
 		# A cada visita, um chefe ja derrotado da run mantem seu BREAKPOINT.
@@ -107,6 +124,7 @@ func _criar_breakpoint_apos_boss() -> void:
 	terminal.name = "TerminalBreakpointAposBoss"
 	conteudo.add_child(terminal)
 	terminal.global_position = marcador.global_position
+	terminal.ambientar_terminal(VISUAL_ESPECIAL.setor_da_sala(dados.get("tipo", ""), 1))
 
 
 func _configurar_plataformas_de_arena(ativas: bool) -> void:
@@ -166,12 +184,8 @@ func _criar_porta_boss(direcao: Vector2i) -> void:
 	var colisao: CollisionShape2D = CollisionShape2D.new()
 	colisao.shape = forma
 	porta.add_child(colisao)
-	var visual: ColorRect = ColorRect.new()
-	visual.position = -tamanho * 0.5
-	visual.size = tamanho
-	visual.color = Color(0.92, 0.22, 0.42, 0.95)
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	porta.add_child(visual)
+	var setor := VISUAL_ESPECIAL.setor_da_sala(dados.get("tipo", ""), 1)
+	VISUAL_ESPECIAL.superficie(porta, -tamanho * 0.5, tamanho, setor, 1 if tamanho.y > tamanho.x else 0, true)
 	portas_boss.append(porta)
 
 
@@ -240,25 +254,11 @@ func _physics_process(_delta: float) -> void:
 		if jogador.global_position.y > ALTURA + global_position.y + 45.0:
 			jogador.preparar_para_nova_sala()
 			jogador.global_position = ponto_retorno_abismo
-	elif tipo == "final":
-		if jogador.grapple_liberado and not grapple_realizado and not jogador.usando_recovery_flask() and Input.is_action_just_pressed("grapple_final"):
-			if jogador.global_position.distance_to(_marcador("AncoraGrapple").global_position) <= 285.0:
-				grapple_realizado = true
-				var direcao_gancho: float = signf(_marcador("AncoraGrapple").global_position.x - jogador.global_position.x)
-				jogador.preparar_para_nova_sala()
-				jogador.global_position = _marcador("DestinoGrapple").global_position
-				jogador.visual.tocar_evento(&"grapple", direcao_gancho)
-				queue_redraw()
-		if grapple_realizado and not final_ativado:
-			if jogador.global_position.distance_to(_marcador("Altar").global_position) <= 90.0:
-				final_ativado = true
-				altar_ativado.emit()
-
-
-func _draw() -> void:
-	## Apenas o EFEITO dinâmico do grapple. Nenhuma plataforma é desenhada aqui.
-	if grapple_realizado and dados.get("tipo", "") == "final":
-		draw_line(_marcador("AncoraGrapple").position, _marcador("DestinoGrapple").position, Color("a4e9e2"), 3.0)
+	elif tipo == "final" and grapple_realizado and not final_ativado:
+		if not jogador.grapple_em_curso and jogador.vida_atual > 0 and jogador.global_position.distance_to(_marcador("Altar").global_position) <= 90.0:
+			final_ativado = true
+			$AmbienteEspecial.concluir_execucao()
+			altar_ativado.emit()
 
 
 func _ao_derrotar_boss(identificador: int) -> void:

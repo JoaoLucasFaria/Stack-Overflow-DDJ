@@ -38,7 +38,15 @@ const ESPECIAIS: Array[String] = ["deadlock", "out_of_bounds", "fork_bomb"]
 @export_range(80.0, 200.0, 5.0) var distancia_ativacao: float = 105.0
 
 var jogador: Jogador
-var estado: Estado = Estado.PRONTO
+const VisualSala = preload("res://scripts/salas/visual_especial.gd")
+
+@export_range(1, 3, 1) var setor_visual: int = 1
+var ambiente: Node2D
+var _altar_visual: Sprite2D
+var estado: Estado = Estado.PRONTO:
+	set(valor):
+		estado = valor
+		_atualizar_altar()
 var onda_atual: int = 0
 var espera_proxima_onda: float = -1.0
 var inimigos_raiz: Array[InimigoBase] = []
@@ -51,7 +59,12 @@ var efeitos: Node2D
 var interface: CanvasLayer
 var status: Label
 var instrucao: Label
-var painel_recompensa: PanelContainer
+const TemaRecompensa = preload("res://scripts/ui/tema_recompensas.gd")
+const IconesPatches = preload("res://scripts/ui/icones_patches.gd")
+
+var painel_recompensa: ColorRect
+var coluna_opcoes: VBoxContainer
+var rolagem_opcoes: ScrollContainer
 var rotulo_opcoes: Label
 var botoes: Array[Button] = []
 var botao_reroll: Button
@@ -81,7 +94,8 @@ func _ready() -> void:
 	entidades = _grupo("EntidadesDesafio")
 	efeitos = _grupo("EfeitosDeEntrada")
 	_criar_interface()
-	queue_redraw()
+	_altar_visual = VisualSala.dispositivo(conteudo, VisualSala.Altares[setor_visual - 1], ALTAR + Vector2(-34, -50))
+	_atualizar_altar()
 
 
 func _grupo(nome: String) -> Node2D:
@@ -182,12 +196,7 @@ func _plataforma(posicao: Vector2, tamanho: Vector2) -> void:
 	col.shape = forma
 	col.one_way_collision = true
 	corpo.add_child(col)
-	var visual: ColorRect = ColorRect.new()
-	visual.position = -tamanho * 0.5
-	visual.size = tamanho
-	visual.color = Color(0.32, 0.65, 0.73, 0.96)
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	corpo.add_child(visual)
+	VisualSala.estrutura_exception(corpo, tamanho, setor_visual, false)
 
 
 func _erguer_portas() -> void:
@@ -202,12 +211,7 @@ func _erguer_portas() -> void:
 		forma.size = Vector2(20, 546)
 		col.shape = forma
 		corpo.add_child(col)
-		var visual: ColorRect = ColorRect.new()
-		visual.position = Vector2(-10, -273)
-		visual.size = Vector2(20, 546)
-		visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		visual.color = Color(0.86, 0.23, 0.37, 0.85)
-		corpo.add_child(visual)
+		VisualSala.estrutura_exception(corpo, forma.size, setor_visual, true)
 
 
 func _iniciar_onda() -> void:
@@ -365,28 +369,22 @@ func _abrir_recompensa() -> void:
 
 func _montar_opcoes() -> void:
 	for botao in botoes:
-		if is_instance_valid(botao):
-			botao.queue_free()
+		coluna_opcoes.remove_child(botao)
+		botao.queue_free()
 	botoes.clear()
-	for i in range(opcoes.size()):
-		var id: StringName = opcoes[i]
+	for i in opcoes.size():
+		var id := opcoes[i]
 		var atual: int = jogador.patches.nivel(id)
-		var alvo: int = atual + 1
-		var botao: Button = Button.new()
-		botao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		botao.custom_minimum_size = Vector2(0, 111)
-		botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		botao.focus_mode = Control.FOCUS_NONE  # Enter/Espaco nao confirmam.
-		botao.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		botao.text = "%s   %s  Lv.%d -> Lv.%d\n%s" % [
-			"NOVO" if atual == 0 else "UPGRADE", jogador.patches.nome_patch(id), atual, alvo,
-			jogador.patches.descricao_nivel(id, alvo)
-		]
+		var nivel_alvo := atual + 1
+		var etiqueta := "NOVO PATCH  /  NÍVEL 1" if atual == 0 else "ATUALIZAÇÃO  /  NÍVEL %d → %d" % [atual, nivel_alvo]
+		var botao := TemaRecompensa.cartao(IconesPatches.obter(id), etiqueta, jogador.patches.nome_patch(id),
+			jogador.patches.descricao_nivel(id, nivel_alvo), 105)
 		botao.pressed.connect(_selecionar.bind(i))
-		rotulo_opcoes.get_parent().add_child(botao)
+		coluna_opcoes.add_child(botao)
 		botoes.append(botao)
 	_selecionar(0)
 	_atualizar_botao_reroll()
+	TemaRecompensa.entrada(coluna_opcoes)
 
 
 func _atualizar_botao_reroll() -> void:
@@ -394,11 +392,11 @@ func _atualizar_botao_reroll() -> void:
 		return
 	var qtd: int = jogador.utilitarios.quantidade(InventarioUtilitarios.REROLL)
 	botao_reroll.visible = qtd > 0
-	botao_reroll.text = "REROLL  [x%d]  - sortear outras opcoes" % qtd
+	botao_reroll.text = "REROLL ×%d" % qtd
 
 
 func _usar_reroll() -> void:
-	if estado != Estado.RECOMPENSA or not is_instance_valid(jogador) or not is_instance_valid(jogador.utilitarios):
+	if not _recompensa_interativa() or not is_instance_valid(jogador.utilitarios):
 		return
 	if jogador.utilitarios.quantidade(InventarioUtilitarios.REROLL) <= 0:
 		return
@@ -422,16 +420,28 @@ func _usar_reroll() -> void:
 
 
 func _selecionar(indice: int) -> void:
-	if estado != Estado.RECOMPENSA or indice < 0 or indice >= opcoes.size():
+	if not _recompensa_interativa() or indice < 0 or indice >= opcoes.size():
 		return
 	selecionado = indice
 	for i in range(botoes.size()):
-		botoes[i].modulate = Color(0.61, 1.0, 0.85) if i == selecionado else Color(0.74, 0.83, 0.91)
-	rotulo_opcoes.text = "[W/S ou clique] Selecionar  |  [F] Confirmar  |  [ESC] Consultar BUILD"
+		TemaRecompensa.marcar(botoes[i], i == selecionado)
+	_revelar_selecao.call_deferred()
+
+
+func _revelar_selecao() -> void:
+	if painel_recompensa.visible and selecionado >= 0 and selecionado < botoes.size():
+		rolagem_opcoes.ensure_control_visible(botoes[selecionado])
+
+
+func _recompensa_interativa() -> bool:
+	if estado != Estado.RECOMPENSA or not is_instance_valid(jogador) or not is_instance_valid(jogador.patches):
+		return false
+	var build: CanvasLayer = jogador.patches.menu
+	return not is_instance_valid(build) or not build.visible
 
 
 func _confirmar_patch() -> void:
-	if estado != Estado.RECOMPENSA or selecionado < 0 or selecionado >= opcoes.size():
+	if not _recompensa_interativa() or selecionado < 0 or selecionado >= opcoes.size():
 		return
 	var escolhido: StringName = opcoes[selecionado]
 	if not jogador.patches.instalar_patch(escolhido):
@@ -515,54 +525,67 @@ func _criar_interface() -> void:
 	instrucao.add_theme_font_size_override("font_size", 14)
 	instrucao.text = "Aproxime-se do altar e aperte F."
 	raiz.add_child(instrucao)
-	painel_recompensa = PanelContainer.new()
-	painel_recompensa.anchor_left = 0.14
-	painel_recompensa.anchor_top = 0.13
-	painel_recompensa.anchor_right = 0.86
-	painel_recompensa.anchor_bottom = 0.88
+	painel_recompensa = ColorRect.new()
+	painel_recompensa.color = TemaRecompensa.FUNDO
 	painel_recompensa.mouse_filter = Control.MOUSE_FILTER_STOP
-	var fundo: StyleBoxFlat = StyleBoxFlat.new()
-	fundo.bg_color = Color(0.045, 0.075, 0.125, 0.98)
-	fundo.border_color = Color(0.25, 0.75, 0.73)
-	fundo.set_border_width_all(2)
-	fundo.set_corner_radius_all(9)
-	painel_recompensa.add_theme_stylebox_override("panel", fundo)
 	raiz.add_child(painel_recompensa)
-	var margem: MarginContainer = MarginContainer.new()
-	for lado in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 17)
-	painel_recompensa.add_child(margem)
-	var coluna: VBoxContainer = VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 13)
-	margem.add_child(coluna)
-	var titulo: Label = Label.new()
-	titulo.text = "EXCEPTION HANDLED  //  SELECIONE UM PATCH"
-	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titulo.add_theme_font_size_override("font_size", 21)
-	titulo.add_theme_color_override("font_color", Color(0.61, 0.97, 0.91))
-	coluna.add_child(titulo)
-	var descricao: Label = Label.new()
-	descricao.text = "%d processos compilados. Escolha UM Patch para sua run." % (total_ondas * inimigos_por_onda)
-	descricao.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	coluna.add_child(descricao)
-	rotulo_opcoes = Label.new()
-	rotulo_opcoes.text = "W/S ou mouse para selecionar; F para confirmar"
-	rotulo_opcoes.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	coluna.add_child(rotulo_opcoes)
+	painel_recompensa.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var painel := PanelContainer.new()
+	painel_recompensa.add_child(painel)
+	painel.anchor_left = 0.16
+	painel.anchor_right = 0.84
+	painel.anchor_top = 0.12
+	painel.anchor_bottom = 0.88
+	painel.add_theme_stylebox_override("panel", TemaRecompensa.estilo(TemaRecompensa.PAINEL, TemaRecompensa.BORDA, 2, 18))
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 8)
+	painel.add_child(coluna)
+	var cabecalho := HBoxContainer.new()
+	coluna.add_child(cabecalho)
+	cabecalho.add_child(TemaRecompensa.moldura(IconesPatches.obter(&"try_catch"), 22))
+	var nomes := VBoxContainer.new()
+	nomes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cabecalho.add_child(nomes)
+	nomes.add_child(TemaRecompensa.texto("// EXCEPTION HANDLER", 13, TemaRecompensa.CIANO))
+	nomes.add_child(TemaRecompensa.texto("SELECIONE UM PATCH", 24))
+	coluna.add_child(TemaRecompensa.texto("Exceção tratada. Aprimoramento disponível.", 15, TemaRecompensa.SECUNDARIO))
+	coluna.add_child(TemaRecompensa.divisor())
+	rolagem_opcoes = ScrollContainer.new()
+	rolagem_opcoes.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rolagem_opcoes.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	coluna.add_child(rolagem_opcoes)
+	coluna_opcoes = VBoxContainer.new()
+	coluna_opcoes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	coluna_opcoes.add_theme_constant_override("separation", 7)
+	rolagem_opcoes.add_child(coluna_opcoes)
+	coluna.add_child(TemaRecompensa.divisor())
+	var rodape := HBoxContainer.new()
+	coluna.add_child(rodape)
+	rotulo_opcoes = TemaRecompensa.texto("W/S ou clique  Selecionar    F  Confirmar    ESC  BUILD", 14, TemaRecompensa.VERDE)
+	rotulo_opcoes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rotulo_opcoes.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	rodape.add_child(rotulo_opcoes)
 	botao_reroll = Button.new()
-	botao_reroll.text = "REROLL"
 	botao_reroll.focus_mode = Control.FOCUS_NONE
+	botao_reroll.icon = IconesUtilitarios.obter(InventarioUtilitarios.REROLL)
+	botao_reroll.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	botao_reroll.add_theme_constant_override("icon_max_width", 28)
+	botao_reroll.add_theme_stylebox_override("normal", TemaRecompensa.estilo(TemaRecompensa.CARTAO, TemaRecompensa.MAGENTA, 1, 8))
+	botao_reroll.add_theme_stylebox_override("hover", TemaRecompensa.estilo(TemaRecompensa.CARTAO.lightened(0.08), TemaRecompensa.MAGENTA, 1, 8))
+	botao_reroll.tooltip_text = "Sortear novas opções"
 	botao_reroll.pressed.connect(_usar_reroll)
-	coluna.add_child(botao_reroll)
+	rodape.add_child(botao_reroll)
 	botao_reroll.visible = false
 	painel_recompensa.visible = false
 
 
-func _draw() -> void:
-	# Altar pixel-like; a colmeia, o jogador e o cenario continuam 2D.
-	var base: Color = Color(0.23, 0.77, 0.76) if estado != Estado.FALHOU else Color(0.48, 0.17, 0.22)
-	draw_rect(Rect2(ALTAR + Vector2(-23, -9), Vector2(46, 61)), Color(0.04, 0.13, 0.21), true)
-	draw_rect(Rect2(ALTAR + Vector2(-23, -9), Vector2(46, 61)), base, false, 3)
-	draw_rect(Rect2(ALTAR + Vector2(-11, -19), Vector2(22, 27)), base, true)
-	draw_line(ALTAR + Vector2(-9, -25), ALTAR + Vector2(0, -40), Color(0.56, 1, 0.95), 3)
-	draw_line(ALTAR + Vector2(0, -40), ALTAR + Vector2(9, -25), Color(0.56, 1, 0.95), 3)
+func _atualizar_altar() -> void:
+	if is_instance_valid(ambiente):
+		ambiente.exception_estado(estado)
+	if not is_instance_valid(_altar_visual):
+		return
+	match estado:
+		Estado.COMBATE: _altar_visual.modulate = Color(1.22, 0.90, 0.76)
+		Estado.RECOMPENSA, Estado.CONCLUIDO: _altar_visual.modulate = Color(0.79, 1.15, 1.03)
+		Estado.FALHOU: _altar_visual.modulate = Color(0.83, 0.55, 0.62)
+		_: _altar_visual.modulate = Color.WHITE
