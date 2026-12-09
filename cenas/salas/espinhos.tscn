@@ -3,4 +3,6 @@
 [ext_resource type="Script" uid="uid://c4iskkrjdoi2i" path="res://cenas/salas/componentes/espinhos.gd" id="1_swdu3"]
 
 [node name="Espinhos" type="Area2D"]
+texture_filter = 1
 script = ExtResource("1_swdu3")
+setor_previa = 1

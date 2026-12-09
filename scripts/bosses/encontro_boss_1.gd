@@ -52,16 +52,19 @@ func _ready() -> void:
 	_atualizar_barra(boss.vida_atual, boss.vida_maxima)
 
 
+const VisualSala = preload("res://scripts/salas/visual_especial.gd")
+
+
 func _criar_pilares_e_espinhos() -> void:
 	# Sao criados somente durante a luta, dentro do modulo. Ao sair da sala,
 	# toda a estrutura e removida junto com ela.
-	_criar_bloco("PilarEsquerdo", Vector2(390, 26), Vector2(26, 494), Color(0.26, 0.55, 0.66))
-	_criar_bloco("PilarDireito", Vector2(600, 26), Vector2(26, 494), Color(0.26, 0.55, 0.66))
+	_criar_bloco("PilarEsquerdo", Vector2(390, 26), Vector2(26, 494))
+	_criar_bloco("PilarDireito", Vector2(600, 26), Vector2(26, 494))
 	_criar_espinhos("EspinhosEsquerda", Vector2(376, 26), false)
 	_criar_espinhos("EspinhosDireita", Vector2(626, 26), true)
 
 
-func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -> void:
+func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2) -> void:
 	var bloco: StaticBody2D = StaticBody2D.new()
 	bloco.name = nome
 	bloco.position = inicio
@@ -74,11 +77,7 @@ func _criar_bloco(nome: String, inicio: Vector2, tamanho: Vector2, cor: Color) -
 	colisao.position = tamanho * 0.5
 	colisao.shape = forma
 	bloco.add_child(colisao)
-	var visual: ColorRect = ColorRect.new()
-	visual.size = tamanho
-	visual.color = cor
-	visual.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bloco.add_child(visual)
+	VisualSala.superficie(bloco, Vector2.ZERO, tamanho, 1, 1)
 
 
 func _criar_espinhos(nome: String, inicio: Vector2, face_direita: bool) -> void:
@@ -94,14 +93,7 @@ func _criar_espinhos(nome: String, inicio: Vector2, face_direita: bool) -> void:
 	colisao.position = Vector2(7, 247)
 	colisao.shape = forma
 	espinhos.add_child(colisao)
-	for y in range(0, 494, 25):
-		var tri: Polygon2D = Polygon2D.new()
-		if face_direita:
-			tri.polygon = PackedVector2Array([Vector2(0, y), Vector2(14, y + 12), Vector2(0, y + 24)])
-		else:
-			tri.polygon = PackedVector2Array([Vector2(14, y), Vector2(0, y + 12), Vector2(14, y + 24)])
-		tri.color = Color(0.95, 0.20, 0.26)
-		espinhos.add_child(tri)
+	VisualSala.espinhos_do_poco(espinhos, int(forma.size.y), face_direita)
 	espinhos.set_meta("impulso_x", 440.0 if face_direita else -440.0)
 	espinhos.add_to_group("espinhos_boss_1")
 

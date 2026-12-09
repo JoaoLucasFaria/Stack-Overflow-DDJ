@@ -20,9 +20,12 @@ const CENAS_INIMIGOS: Dictionary = {
 }
 
 @export_category("Matriz procedural")
-@export_range(6, 18, 1) var salas_ate_boss1: int = 10
-@export_range(4, 18, 1) var salas_ate_boss2: int = 11
-@export_range(3, 15, 1) var salas_entre_boss2_boss3: int = 7
+## Limite de transições a partir da entrada de cada setor.
+@export_range(4, 7, 1) var profundidade_maxima_setor: int = 7
+## Tetos desejados para a profundidade de cada chefe dentro de seu setor.
+@export_range(4, 18, 1) var salas_ate_boss1: int = 7
+@export_range(4, 18, 1) var salas_ate_boss2: int = 7
+@export_range(4, 18, 1) var salas_entre_boss2_boss3: int = 7
 @export_range(0, 50, 1) var quantidade_salas_extras: int = 23
 @export_category("Exception Handlers")
 @export_range(0, 5, 1) var exceptions_por_trecho: int = 3
@@ -73,7 +76,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_configurar_camera_sala)
 	camera_principal.make_current()
 	mapa = CENA_MAPA.new() as MapaMatriz
-	mapa.gerar(
+	var mapa_valido := mapa.gerar(
 		quantidade_salas_extras,
 		semente_fixa,
 		salas_ate_boss1,
@@ -81,8 +84,11 @@ func _ready() -> void:
 		salas_entre_boss2_boss3,
 		breakpoints_adicionais,
 		distancia_minima_breakpoints,
-		exceptions_por_trecho
+		exceptions_por_trecho,
+		profundidade_maxima_setor
 	)
+	if not mapa_valido:
+		return
 	jogador = CENA_JOGADOR.instantiate() as Jogador
 	add_child(jogador)
 	jogador.pulo_duplo_liberado = false
@@ -491,7 +497,7 @@ func _conectar_terminais() -> void:
 		return
 	for terminal in get_tree().get_nodes_in_group("terminais_breakpoint"):
 		# Grupo ligado só no nó do módulo atual, não nos nós antigos em queue_free().
-		var callback: Callable = Callable(self, "_ao_descansar")
+		var callback: Callable = Callable(self, "_ao_descansar").bind(terminal)
 		if not sala_atual.is_ancestor_of(terminal):
 			continue
 		if terminal.has_signal("descansou") and not terminal.is_connected("descansou", callback):
@@ -595,10 +601,12 @@ func _realizar_teleporte(destino: Vector2i, consumir_item: bool = false) -> void
 		jogador.utilitarios.consumir(InventarioUtilitarios.TELEPORTE)
 	_aviso("BREAKPOINT: viagem concluida. HP, equipamentos e STACK preservados.", 3.0)
 
-func _ao_descansar() -> void:
+func _ao_descansar(terminal: Area2D = null) -> void:
 	if partida_terminou or not is_instance_valid(jogador):
 		return
 	jogador.descansar()
+	if is_instance_valid(terminal):
+		terminal.pulsar_recuperacao()
 	# Reaparecem nas salas ao retornar; chefes derrotados não reaparecem.
 	inimigos_derrotados.clear()
 	tipos_inimigos_sorteados.clear()
@@ -623,6 +631,8 @@ func _instalar_exception_handler() -> void:
 
 	# Fork Bomb somente apos derrotar o primeiro chefe.
 	desafio.configurar(jogador, chefes_derrotados.has(1))
+	desafio.setor_visual = int(sala_atual.dados["setor_visual"])
+	desafio.ambiente = sala_atual.get_node("AmbienteEspecial")
 
 	sala_atual.add_child(desafio)
 
