@@ -1,4 +1,11 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 [ext_resource type="Script" path="res://scripts/equipamentos/isca_fork.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/equipamentos/efeitos/isca_fork.png" id="2_sprite"]
 [node name="isca_fork" type="Node2D"]
 script = ExtResource("1")
+
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_sprite")
+hframes = 3
+self_modulate = Color(1, 1, 1, 0)

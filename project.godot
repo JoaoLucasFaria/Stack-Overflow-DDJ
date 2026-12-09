@@ -19,12 +19,21 @@ run/main_scene="uid://cwmfli4gpljwk"
 config/features=PackedStringArray("4.4", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+Documentation="*res://cenas/ui/documentation.tscn"
+
 [display]
 
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 
 [input]
+
+alternar_documentation={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":73)]
+}
 
 ui_left={
 "deadzone": 0.5,

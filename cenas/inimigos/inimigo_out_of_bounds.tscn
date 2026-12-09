@@ -1,11 +1,14 @@
-[gd_scene load_steps=3 format=3 uid="uid://bghvn6kldvqux"]
+[gd_scene load_steps=5 format=3 uid="uid://bghvn6kldvqux"]
 
 [ext_resource type="Script" uid="uid://b8i545ybe6d4w" path="res://scripts/inimigos/out_of_bounds.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://m0paan2ggmu5" path="res://assets/inimigos/out_of_bounds.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://lryhoa4a66iu" path="res://scripts/inimigos/visual_inimigo.gd" id="3_visual"]
 
 [sub_resource type="RectangleShape2D" id="shape"]
 size = Vector2(28, 28)
 
 [node name="OutOfBounds" type="CharacterBody2D"]
+texture_filter = 1
 collision_layer = 2
 script = ExtResource("1")
 item_id = &"out_of_bounds"
@@ -15,19 +18,18 @@ velocidade = 0.0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
 
-[node name="Visual" type="ColorRect" parent="."]
-offset_left = -14.0
-offset_top = -14.0
-offset_right = 14.0
-offset_bottom = 14.0
-mouse_filter = 2
-color = Color(0.99, 0.26, 0.42, 1)
+[node name="Visual" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_sprite")
+hframes = 8
+script = ExtResource("3_visual")
+cor_dados = Color(0.36, 0.89, 1, 1)
 
 [node name="Nome" type="Label" parent="."]
 offset_left = -95.0
-offset_top = -42.0
+offset_top = 28.0
 offset_right = 95.0
-offset_bottom = -18.0
+offset_bottom = 52.0
 theme_override_font_sizes/font_size = 12
 text = "Out of Bounds"
 horizontal_alignment = 1

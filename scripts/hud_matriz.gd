@@ -199,6 +199,8 @@ func _selecionar_proximo_breakpoint(direcao: Vector2i) -> void:
 
 
 func _input(evento: InputEvent) -> void:
+	if get_node("/root/Documentation").bloqueando():
+		return
 	if not teleporte_ativo or not (evento is InputEventKey):
 		return
 	var tecla: InputEventKey = evento as InputEventKey

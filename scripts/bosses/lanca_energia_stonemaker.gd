@@ -8,6 +8,9 @@ var velocidade: float = 740.0
 var retornando: bool = false
 var duracao: float = 3.0
 var x_inicio: float = 0.0
+var _tempo_visual: float = 0.0
+
+@onready var _giz: Sprite2D = $Giz
 
 
 func configurar(dono: Node2D, lado: int, dano_configurado: int, velocidade_configurada: float) -> void:
@@ -23,6 +26,7 @@ func _ready() -> void:
 	collision_mask = 1
 	monitoring = true
 	body_entered.connect(_ao_tocar)
+	_atualizar_visual()
 
 
 func _physics_process(delta: float) -> void:
@@ -34,9 +38,18 @@ func _physics_process(delta: float) -> void:
 	global_position.x += float(sentido) * velocidade * delta
 	if not retornando and (global_position.x >= 1090.0 or global_position.x <= 62.0):
 		retornando = true
-		modulate = Color(1.0, 0.48, 0.44)
+	_tempo_visual += delta
+	_atualizar_visual()
 	if retornando and ((direcao > 0 and global_position.x <= x_inicio) or (direcao < 0 and global_position.x >= x_inicio)):
 		queue_free()
+
+
+func _atualizar_visual() -> void:
+	var sentido: int = -direcao if retornando else direcao
+	# O no raiz ja recebe o espelhamento inicial do lancador.
+	_giz.flip_h = sentido * global_transform.x.x < 0.0
+	_giz.position.x = 11.5 if _giz.flip_h else -11.5
+	_giz.frame = (4 if retornando else 0) + floori(_tempo_visual * 20.0) % 4
 
 
 func _ao_tocar(corpo: Node2D) -> void:
