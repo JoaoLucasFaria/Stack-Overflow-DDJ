@@ -1,7 +1,5 @@
 [gd_resource type="SpriteFrames" load_steps=303 format=3 uid="uid://t8j8ha0ow8dt"]
 
-[ext_resource type="Texture2D" uid="uid://dxif3c7wrldj8" path="res://assets/jogador/broken_code.png" id="1_atlas"]
-[ext_resource type="Texture2D" uid="uid://0r6l8fvdqhin" path="res://assets/jogador/broken_code_restore.png" id="2_restore"]
 [ext_resource type="Texture2D" uid="uid://bva2g48278ie" path="res://assets/jogador/broken_code.png" id="1_atlas"]
 [ext_resource type="Texture2D" uid="uid://bl7er31qjx57y" path="res://assets/jogador/broken_code_restore.png" id="2_restore"]
 [ext_resource type="Texture2D" uid="uid://cnko655qhbvgy" path="res://assets/jogador/broken_code_ataque_horizontal.png" id="3_ataque_h"]
