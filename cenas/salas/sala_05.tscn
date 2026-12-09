@@ -239,24 +239,11 @@ position = Vector2(25, 397)
 [node name="TrapEsq2" parent="Conteudo" index="2" instance=ExtResource("4_trap")]
 position = Vector2(26, 248)
 
-<<<<<<< HEAD
-[node name="TrapEsq3" parent="Conteudo" index="3" unique_id=461420456 instance=ExtResource("4_trap")]
-position = Vector2(24, 158)
-
-[node name="TrapDir1" parent="Conteudo" index="4" unique_id=488407599 instance=ExtResource("4_trap")]
-position = Vector2(1126, 452)
-scale = Vector2(-1, 1)
-projectile_direction = Vector2(-1, 0)
-
-[node name="TrapDir4" parent="Conteudo" index="5" unique_id=2107950154 instance=ExtResource("4_trap")]
-position = Vector2(1126, 71)
-=======
 [node name="TrapEsq3" parent="Conteudo" index="3" instance=ExtResource("4_trap")]
 position = Vector2(24, 135)
 
 [node name="TrapDir1" parent="Conteudo" index="4" instance=ExtResource("4_trap")]
 position = Vector2(1126, 421)
->>>>>>> 8ed6b6b1a0e60597d89fb793db7875d3b3eb97e3
 scale = Vector2(-1, 1)
 projectile_direction = Vector2(-1, 0)
 
