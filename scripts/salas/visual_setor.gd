@@ -1,7 +1,6 @@
 extends Node2D
 
 const SUPERFICIE = preload("res://scripts/salas/superficie_setor.gdshader")
-const IGNORADAS := ["sala_12", "sala_13", "sala_14", "sala_15", "sala_22"]
 # Fundo, estrutura distante, painel próximo, metal, sombra, borda e energia.
 const PALETAS := [
 	[Color("#101d2c"), Color("#192c40"), Color("#233c50"), Color("#36556a"), Color("#101c2b"), Color("#759aaf"), Color("#36cbd1")],
@@ -9,6 +8,8 @@ const PALETAS := [
 	[Color("#170f24"), Color("#291937"), Color("#392346"), Color("#563864"), Color("#221426"), Color("#a37ba9"), Color("#de69cb")]
 ]
 
+# Pontos de conexão no verso das plataformas, em coordenadas da sala.
+var _conexoes: Array[Rect2] = []
 var _setor: int
 var _modelo: String
 var _tamanho: Vector2
@@ -21,7 +22,7 @@ var _energia: Color
 
 static func aplicar(sala: Node2D, setor: int) -> void:
 	var modelo := sala.scene_file_path.get_file().get_basename()
-	if modelo in IGNORADAS or setor < 1 or setor > 3:
+	if setor < 1 or setor > 3:
 		return
 	var fundo := sala.get_node_or_null("Fundo") as ColorRect
 	if fundo == null:
@@ -59,6 +60,15 @@ static func aplicar(sala: Node2D, setor: int) -> void:
 
 func _vestir_superficie(retangulo: ColorRect) -> void:
 	var rotulo := String(retangulo.get_parent().name)
+	var destaque := false
+	match _modelo:
+		"sala_12": destaque = rotulo.begins_with("PlatTopo") or rotulo.begins_with("PlatEntrada")
+		"sala_13": destaque = rotulo.begins_with("Barreira")
+		"sala_14": destaque = rotulo == "PlatAcessoTeto"
+		"sala_15": destaque = rotulo.begins_with("PlatSubida") or rotulo == "PlatCentroMeio"
+		"sala_22": destaque = rotulo == "PisoDataCache" or rotulo == "TetoCaixa"
+	if destaque:
+		_conexoes.append(get_global_transform().affine_inverse() * retangulo.get_global_rect())
 	var perfil := 0
 	if rotulo.begins_with("Teto"):
 		perfil = 2
@@ -76,7 +86,7 @@ func _vestir_superficie(retangulo: ColorRect) -> void:
 	material_setor.set_shader_parameter("luz", _paleta[5])
 	material_setor.set_shader_parameter("energia", _energia)
 	var estrutura := (_modelo == "sala_03" and "Candelabro" in rotulo) or "Firewall" in rotulo or "Piramide" in rotulo or "Orbita" in rotulo
-	material_setor.set_shader_parameter("estrutura", estrutura)
+	material_setor.set_shader_parameter("estrutura", estrutura or destaque)
 	retangulo.material = material_setor
 
 func _colorir_decoracao(retangulo: ColorRect) -> void:
@@ -103,11 +113,31 @@ func _draw() -> void:
 	rng.seed = hash(_modelo)
 	_estrutura_distante(rng)
 	_modulos_proximos(rng)
+	for area in _conexoes:
+		_suportes(area)
 	match _modelo:
 		"sala_03": _distribuidor()
 		"sala_18": _firewall()
 		"sala_19": _monumento()
 		"sala_24": _memoria_caveira()
+
+func _suportes(area: Rect2) -> void:
+	# Trilhas duplas saem das extremidades da peça e terminam em conectores.
+	var vertical := area.size.y > area.size.x
+	var eixo := Vector2.DOWN if vertical else Vector2.RIGHT
+	var normal := Vector2.RIGHT if vertical else Vector2.DOWN
+	if area.get_center().dot(normal) > _tamanho.dot(normal) * 0.5:
+		normal = -normal
+	for lado: int in [-1, 1]:
+		var inicio := area.get_center() + eixo * lado * area.size.dot(eixo) * 0.36
+		var curva := inicio + normal * (area.size.dot(normal) * 0.5 + 18.0)
+		var fim := curva + normal * 22.0 - eixo * lado * 22.0
+		var linha := PackedVector2Array([inicio, curva, fim])
+		draw_polyline(linha, _distante, 12.0)
+		draw_polyline(linha, _metal, 4.0)
+		_painel(Rect2(fim - Vector2(8, 8), Vector2(16, 16)), _distante, _metal)
+		draw_rect(Rect2(fim - Vector2(3, 3), Vector2(6, 6)), _energia.lerp(_fundo, 0.45))
+
 
 func _estrutura_distante(rng: RandomNumberGenerator) -> void:
 	for x in range(44, int(_tamanho.x) - 64, 130):

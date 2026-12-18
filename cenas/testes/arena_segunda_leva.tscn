@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://bcq4cqmw4aopq"]
 
 [ext_resource type="PackedScene" uid="uid://cgv17gscypc4b" path="res://cenas/testes/teste_inimigos_v9.tscn" id="1_arena"]
-[ext_resource type="Script" path="res://scripts/teste_segunda_leva.gd" id="2_teste"]
+[ext_resource type="Script" uid="uid://u7gi3sy4ql1x" path="res://scripts/teste_segunda_leva.gd" id="2_teste"]
 
 [sub_resource type="RectangleShape2D" id="parede"]
 size = Vector2(28, 200)

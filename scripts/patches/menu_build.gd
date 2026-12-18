@@ -12,6 +12,10 @@ var _utilitarios_observados: InventarioUtilitarios
 var processava_inventario: bool = false
 var pausa_antes_do_menu: bool = false
 var permitir_abertura_pausada: bool = false
+var botao_god_mode: Button
+var guia: VBoxContainer
+var botao_guia: Button
+var pagina_build: VBoxContainer
 var texto_resumo: Label
 var coluna_equipamentos: VBoxContainer
 var coluna_patches: VBoxContainer
@@ -38,6 +42,11 @@ func _input(evento: InputEvent) -> void:
 
 	var tecla: InputEventKey = evento as InputEventKey
 	if not tecla.pressed or tecla.echo or not evento.is_action_pressed("ui_cancel"):
+		return
+
+	if visible and guia.visible:
+		_voltar_ao_build()
+		get_viewport().set_input_as_handled()
 		return
 
 	# V15.2: ESC fecha o mapa de exploracao antes de abrir o BUILD.
@@ -112,6 +121,8 @@ func abrir() -> void:
 func fechar() -> void:
 	if not visible:
 		return
+	if guia.visible:
+		_voltar_ao_build()
 	visible = false
 	if painel_refactor != null:
 		painel_refactor.visible = false
@@ -128,6 +139,12 @@ func fechar() -> void:
 func _ao_alterar_utilitarios() -> void:
 	if visible:
 		_atualizar_conteudo()
+
+
+func _voltar_ao_build() -> void:
+	guia.hide()
+	pagina_build.show()
+	botao_guia.grab_focus()
 
 
 func _criar_interface() -> void:
@@ -168,12 +185,33 @@ func _criar_interface() -> void:
 	var coluna: VBoxContainer = VBoxContainer.new()
 	coluna.add_theme_constant_override("separation", 10)
 	margem.add_child(coluna)
+	pagina_build = coluna
+	guia = preload("res://scripts/patches/como_jogar.gd").new()
+	guia.hide()
+	margem.add_child(guia)
+	guia.voltar.connect(_voltar_ao_build)
 
 	var topo: HBoxContainer = HBoxContainer.new()
 	coluna.add_child(topo)
 	var titulo: Label = _rotulo("BUILD // PROCESSO ATUAL", 23, Color(0.58, 0.95, 0.94))
 	titulo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topo.add_child(titulo)
+	botao_god_mode = Button.new()
+	botao_god_mode.name = "GodMode"
+	botao_god_mode.toggle_mode = true
+	botao_god_mode.add_theme_color_override("font_pressed_color", Color(0.58, 0.95, 0.94))
+	botao_god_mode.toggled.connect(func(ativo: bool) -> void:
+		gerenciador.jogador.god_mode = ativo
+		botao_god_mode.text = "God Mode ON" if ativo else "God Mode OFF"
+	)
+	topo.add_child(botao_god_mode)
+	botao_guia = Button.new()
+	botao_guia.text = "Como Jogar"
+	botao_guia.pressed.connect(func() -> void:
+		pagina_build.hide()
+		guia.abrir()
+	)
+	topo.add_child(botao_guia)
 	var documentacao := Button.new()
 	documentacao.text = "Documentation"
 	documentacao.pressed.connect(func(): get_node("/root/Documentation").abrir(self))
@@ -303,6 +341,8 @@ func _atualizar_conteudo() -> void:
 	if not is_instance_valid(jogador):
 		return
 	var custo_stack: float = gerenciador.multiplicador_stack_equipamento() * 100.0
+	botao_god_mode.set_pressed_no_signal(jogador.god_mode)
+	botao_god_mode.text = "God Mode ON" if jogador.god_mode else "God Mode OFF"
 	texto_resumo.text = "HP %d/%d    |    STACK %.0f/%.0f    |    PATCHES %d/%d    |    Custo Q/E: %.0f%%" % [
 		jogador.vida_atual, jogador.vida_maxima, jogador.overflow_atual,
 		jogador.overflow_maximo, gerenciador.slots_ocupados(), MAX_SLOTS,

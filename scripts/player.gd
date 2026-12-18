@@ -44,6 +44,7 @@ signal overflow_estourou
 signal recovery_flask_alterado(recarregado: bool)
 
 var vida_atual: int = 10
+var god_mode: bool = false
 var cargas_recovery_flask: int = RECOVERY_FLASK_CAPACIDADE
 var tempo_recovery_flask: float = 0.0
 @export_category("Stack Overflow (interface para Frente A)")
@@ -486,19 +487,21 @@ func receber_dano(dano: int, origem_dano: Vector2 = Vector2.ZERO) -> void:
 	if tempo_iframes > 0.0 or dash_component.e_invencivel:
 		return
 
-	# Preserva a prioridade do escudo Memory Leak, depois tenta try_catch.
-	var equipamentos: EquipamentosAtivos = get_node_or_null("EquipamentosAtivos") as EquipamentosAtivos
-	if equipamentos != null and equipamentos.absorver_dano(origem_dano):
-		return
-	if is_instance_valid(patches) and patches.tentar_absorver_dano():
-		tempo_iframes = maxf(tempo_iframes, 0.25)
-		return
+	if not god_mode:
+		# Preserva a prioridade do escudo Memory Leak, depois tenta try_catch.
+		var equipamentos: EquipamentosAtivos = get_node_or_null("EquipamentosAtivos") as EquipamentosAtivos
+		if equipamentos != null and equipamentos.absorver_dano(origem_dano):
+			return
+		if is_instance_valid(patches) and patches.tentar_absorver_dano():
+			tempo_iframes = maxf(tempo_iframes, 0.25)
+			return
 
 	cancelar_recovery_flask()
-	vida_atual = maxi(vida_atual - dano, 0)
-	vida_alterada.emit(vida_atual, vida_maxima)
-	if is_instance_valid(patches) and vida_atual > 0:
-		patches.registrar_dano_recebido()
+	if not god_mode:
+		vida_atual = maxi(vida_atual - dano, 0)
+		vida_alterada.emit(vida_atual, vida_maxima)
+		if is_instance_valid(patches) and vida_atual > 0:
+			patches.registrar_dano_recebido()
 
 	# Ativa invencibilidade e knockback (interrompe a escalada).
 	tempo_iframes = duracao_iframes
@@ -577,8 +580,9 @@ func _estourar_overflow() -> void:
 	tempo_travamento_overflow_restante = segundos_travamento_overflow
 	tempo_iframes = maxf(tempo_iframes, segundos_travamento_overflow)
 	velocity = Vector2.ZERO
-	vida_atual = maxi(0, vida_atual - dano_ao_estourar_overflow)
-	vida_alterada.emit(vida_atual, vida_maxima)
+	if not god_mode:
+		vida_atual = maxi(0, vida_atual - dano_ao_estourar_overflow)
+		vida_alterada.emit(vida_atual, vida_maxima)
 	overflow_estourou.emit()
 	if vida_atual <= 0:
 		morrer()

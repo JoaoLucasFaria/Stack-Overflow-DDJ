@@ -10,11 +10,11 @@ signal altar_ativado
 
 
 const CENA_JOGADOR_TESTE: PackedScene = preload("res://cenas/player.tscn") # ajuste se o .tscn do player tiver outro nome na pasta cenas/
-const SCRIPTS_INIMIGOS_TESTE: Dictionary = {
-	"syntax_error": preload("res://scripts/inimigos/syntax_error.gd"),
-	"null_pointer": preload("res://scripts/inimigos/null_pointer.gd"),
-	"memory_leak": preload("res://scripts/inimigos/memory_leak.gd"),
-	"segmentation_fault": preload("res://scripts/inimigos/segmentation_fault.gd"),
+const CENAS_INIMIGOS_TESTE: Dictionary = {
+	"syntax_error": preload("res://cenas/inimigos/inimigo_syntax_error.tscn"),
+	"null_pointer": preload("res://cenas/inimigos/inimigo_null_pointer.tscn"),
+	"memory_leak": preload("res://cenas/inimigos/inimigo_memory_leak.tscn"),
+	"segmentation_fault": preload("res://cenas/inimigos/inimigo_segmentation_fault.tscn"),
 }
 
 
@@ -36,6 +36,9 @@ const AMBIENTACAO = preload("res://scripts/salas/visual_setor.gd")
 @export_category("Conexoes do modulo")
 @export_flags("Esquerda", "Direita", "Cima", "Baixo") var mascara_saidas: int = 0
 
+@export_category("Teste isolado (F6)")
+@export_range(1, 3) var setor_teste: int = 1
+
 var coordenada: Vector2i = Vector2i.ZERO
 var dados: Dictionary = {}
 var jogador: Jogador
@@ -55,22 +58,36 @@ func configurar(posicao: Vector2i, informacoes: Dictionary, alvo: Jogador, derro
 	chefes_derrotados = derrotados
 
 
+func _ambientar(tipo: String, setor: int) -> void:
+	if tipo == "normal":
+		AMBIENTACAO.aplicar(self, setor)
+	else:
+		VISUAL_ESPECIAL.aplicar(self, tipo, VISUAL_ESPECIAL.setor_da_sala(tipo, setor), mascara_saidas)
+
+
 func _ready() -> void:
 	# MODO DE TESTE ISOLADO (F6): roda apenas quando você abre a sala sozinha no editor
 	if dados.is_empty():
+		var especial = MapaMatriz.ESPECIAIS.find_key(scene_file_path)
+		var tipo_teste: String = especial if especial != null else "normal"
+		var setor := 2 if scene_file_path.ends_with("/sala_22.tscn") else setor_teste
+		# Algumas salas ocupam 648 dos 720 pixels da janela de teste.
+		var margem := ColorRect.new()
+		margem.z_index = -3
+		margem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		margem.color = AMBIENTACAO.PALETAS[VISUAL_ESPECIAL.setor_da_sala(tipo_teste, setor) - 1][0]
+		margem.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(margem)
+		_ambientar(tipo_teste, setor)
 		_iniciar_teste_isolado_f6()
 		return
 
-	# ... mantenha o resto do seu _ready() original abaixo daqui ...
 	var mascara_necessaria: int = MapaMatriz.mascara_das_conexoes(dados.get("conexoes", {}))
 	if mascara_saidas != mascara_necessaria:
 		push_error("Modelo de sala com saídas incompatíveis: %s. Tem %d, precisa %d." % [scene_file_path, mascara_saidas, mascara_necessaria])
 
 	var tipo: String = dados.get("tipo", "normal")
-	if tipo == "normal" and dados.has("setor_visual"):
-		AMBIENTACAO.aplicar(self, int(dados["setor_visual"]))
-	var setor := VISUAL_ESPECIAL.setor_da_sala(tipo, int(dados.get("setor_visual", 1)))
-	VISUAL_ESPECIAL.aplicar(self, tipo, setor, mascara_saidas)
+	_ambientar(tipo, int(dados.get("setor_visual", 1)))
 	if tipo == "final" and is_instance_valid(jogador):
 		var gancho := GRAPPLE_FINAL.new()
 		gancho.name = "GrappleFinal"
@@ -302,11 +319,12 @@ func _iniciar_teste_isolado_f6() -> void:
 
 
 func _criar_inimigo_teste(tipo: String) -> InimigoBase:
-	var script_inimigo: GDScript = SCRIPTS_INIMIGOS_TESTE.get(tipo)
-	if script_inimigo == null:
+	var cena: PackedScene = CENAS_INIMIGOS_TESTE.get(tipo)
+	if cena == null:
 		return null
 	var corpo: CharacterBody2D = CharacterBody2D.new()
-	corpo.set_script(script_inimigo)
+	var modelo := cena.instantiate()
+	corpo.set_script(modelo.get_script())
 
 	var colisao: CollisionShape2D = CollisionShape2D.new()
 	colisao.name = "CollisionShape2D"
@@ -315,16 +333,10 @@ func _criar_inimigo_teste(tipo: String) -> InimigoBase:
 	colisao.shape = forma
 	corpo.add_child(colisao)
 
-	var visual: ColorRect = ColorRect.new()
-	visual.name = "Visual"
-	visual.position = Vector2(-16, -18)
-	visual.size = Vector2(32, 36)
-	visual.color = Color(0.9, 0.25, 0.3, 1.0)
-	corpo.add_child(visual)
-
-	var rotulo: Label = Label.new()
-	rotulo.name = "Nome"
-	rotulo.position = Vector2(-50, -38)
-	corpo.add_child(rotulo)
-
+	# Reutiliza a arte da campanha mantendo o corpo de teste e sua colisao.
+	for nome in ["Visual", "Nome"]:
+		var parte := modelo.get_node(nome)
+		parte.owner = null
+		parte.reparent(corpo, false)
+	modelo.free()
 	return corpo as InimigoBase

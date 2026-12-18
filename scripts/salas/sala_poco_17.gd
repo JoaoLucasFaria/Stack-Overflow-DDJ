@@ -13,9 +13,10 @@ func _physics_process(_delta: float) -> void:
 	# i-frames/dash. O retorno acontece na borda pela qual o jogador entrou.
 	jogador.preparar_para_nova_sala()
 	jogador.global_position = ponto_retorno_abismo
-	jogador.vida_atual = maxi(0, jogador.vida_atual - dano_queda)
-	jogador.vida_alterada.emit(jogador.vida_atual, jogador.vida_maxima)
-	if jogador.vida_atual <= 0:
-		jogador.morrer()
-		return
+	if not jogador.god_mode:
+		jogador.vida_atual = maxi(0, jogador.vida_atual - dano_queda)
+		jogador.vida_alterada.emit(jogador.vida_atual, jogador.vida_maxima)
+		if jogador.vida_atual <= 0:
+			jogador.morrer()
+			return
 	jogador.tempo_iframes = maxf(jogador.tempo_iframes, 0.9)

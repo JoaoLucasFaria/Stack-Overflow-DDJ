@@ -1,9 +1,10 @@
-[gd_scene load_steps=24 format=3 uid="uid://cbaifjb530b5o"]
+[gd_scene load_steps=25 format=3 uid="uid://cbaifjb530b5o"]
 
 [ext_resource type="PackedScene" uid="uid://in0k036vtlnr" path="res://cenas/salas/sala_base.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://0qbu5h1xwn6v" path="res://scripts/inimigos/ponto_spawn_inimigo.gd" id="9_spawn"]
 [ext_resource type="PackedScene" path="res://cenas/salas/componentes/data_cache.tscn" id="10_cache"]
 [ext_resource type="Script" uid="uid://ckodc5ylkeyg7" path="res://scripts/salas/nucleo_cache.gd" id="11_core"]
+[ext_resource type="Texture2D" uid="uid://b0bhm4ffv8g27" path="res://assets/salas/dispositivos/core.svg" id="12_core"]
 
 [sub_resource type="RectangleShape2D" id="shape_parede_esq_cima"]
 size = Vector2(26, 496)
@@ -390,13 +391,10 @@ script = ExtResource("11_core")
 position = Vector2(0, -132)
 shape = SubResource("nucleo_cache_forma")
 
-[node name="Visual" type="ColorRect" parent="Conteudo/NucleoCache" index="1"]
-offset_left = -27.0
-offset_top = -159.0
-offset_right = 27.0
-offset_bottom = -105.0
-mouse_filter = 2
-color = Color(1, 0.67, 0.28, 1)
+[node name="Visual" type="Sprite2D" parent="Conteudo/NucleoCache" index="1"]
+texture_filter = 1
+position = Vector2(0, -132)
+texture = ExtResource("12_core")
 
 [node name="Mensagem" type="Label" parent="Conteudo/NucleoCache" index="2"]
 offset_left = -95.0

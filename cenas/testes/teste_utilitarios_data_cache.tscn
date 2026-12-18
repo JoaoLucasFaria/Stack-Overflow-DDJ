@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://b47ijob5u5huv"]
 
-[ext_resource type="Script" path="res://scripts/teste_utilitarios_data_cache.gd" id="1"]
+[ext_resource type="Script" uid="uid://b04q2pcuosvg4" path="res://scripts/teste_utilitarios_data_cache.gd" id="1"]
 
 [sub_resource type="RectangleShape2D" id="piso"]
 size = Vector2(1152, 48)

@@ -1,7 +1,7 @@
 [gd_scene load_steps=4 format=3 uid="uid://druabpn2yptul"]
 
 [ext_resource type="Script" uid="uid://c04xqkhu7ataj" path="res://scripts/bosses/projetil_boss_1.gd" id="1_proj"]
-[ext_resource type="Script" path="res://scripts/bosses/tecla_visual_boss_1.gd" id="2_tecla"]
+[ext_resource type="Script" uid="uid://cstsynnn1bhej" path="res://scripts/bosses/tecla_visual_boss_1.gd" id="2_tecla"]
 
 [sub_resource type="CircleShape2D" id="forma_tiro"]
 radius = 7.0
